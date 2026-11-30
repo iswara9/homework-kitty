@@ -136,9 +136,9 @@ input.nm{font:inherit;font-size:22px;width:100%;padding:12px;border-radius:14px;
   <svg viewBox="0 0 400 300" id="scene" class="mood-happy" aria-label="Your cat in its room">
    <rect width="400" height="210" style="fill:var(--wall)"/>
    <g style="fill:var(--wall2)"><rect x="0" y="0" width="22" height="210"/><rect x="60" y="0" width="22" height="210"/><rect x="300" y="0" width="22" height="210"/><rect x="360" y="0" width="22" height="210"/></g>
-   <rect x="34" y="36" width="104" height="84" rx="10" fill="#fff"/><rect x="41" y="43" width="90" height="70" rx="6" style="fill:var(--sky)"/>
+   <rect x="34" y="36" width="104" height="84" rx="10" fill="#fff"/><rect id="winSky" x="41" y="43" width="90" height="70" rx="6" style="fill:var(--sky)"/><g id="stars" fill="#fff" style="display:none"><circle cx="52" cy="54" r="1.6"/><circle cx="72" cy="66" r="1.2"/><circle cx="60" cy="96" r="1.5"/><circle cx="98" cy="54" r="1.3"/><circle cx="122" cy="98" r="1.6"/><circle cx="100" cy="90" r="1.1"/></g>
    <path d="M86 43v70M41 78h90" stroke="#fff" stroke-width="5"/>
-   <circle cx="110" cy="62" r="11" style="fill:light-dark(#ffd166,#f4f1de)"/>
+   <circle id="sunMoon" cx="110" cy="62" r="11" style="fill:#ffd166"/>
    <rect x="0" y="206" width="400" height="94" style="fill:var(--floor)"/>
    <g style="stroke:var(--floor2)" stroke-width="3"><path d="M0 236h400M0 268h400"/><path d="M90 206v30M250 206v30M170 236v32M330 236v32M60 268v32M220 268v32"/></g>
    <ellipse cx="200" cy="272" rx="150" ry="24" style="fill:var(--rug)"/>
@@ -169,6 +169,7 @@ input.nm{font:inherit;font-size:22px;width:100%;padding:12px;border-radius:14px;
     <g stroke="#8a5a3a" stroke-width="2" stroke-linecap="round" opacity=".6"><path d="M168 166l-36-4M168 172l-34 6M232 166l36-4M232 172l34 6"/></g>
    </g></g></g>
    <g id="toy" style="display:none" class=""><g class="ballpos"><g class="ballspin"><circle r="13" fill="#7b6cf6"/><path d="M-10-5q10 7 20 0M-12 3q12 7 24 0M-3-12q-5 12 3 24" stroke="#fff" stroke-opacity=".65" stroke-width="2" fill="none"/></g></g></g>
+   <rect id="nightShade" width="400" height="300" fill="#1a1440" opacity="0" pointer-events="none"/>
    <g id="fx"></g>
   </svg>
   <div class="say" id="say">Hi!</div>
@@ -220,7 +221,12 @@ function tick(){const t=now();sim((t-S.last)/36e5);S.last=t;rollDay();save();ren
 function mood(){return S.sick?'sick':(S.full<25||S.happy<35)?'sad':'happy'}
 let eating=0,react=null,reactT;
 function say(t,ms){react=t;clearTimeout(reactT);reactT=setTimeout(()=>{react=null;render()},ms||2200);render()}
-function render(){
+/* window follows the device's local clock */
+function skyNow(){const h=new Date().getHours();
+ const P=h>=5&&h<7?{sky:'#ffc8a2',orb:'#ffb347',cy:96,stars:0,shade:.06,night:0}:h>=7&&h<17?{sky:'#9fdcf5',orb:'#ffd166',cy:62,stars:0,shade:0,night:0}:h>=17&&h<19?{sky:'#ff9f80',orb:'#ff7b47',cy:98,stars:0,shade:.08,night:0}:{sky:'#1d2a5a',orb:'#f4f1de',cy:62,stars:1,shade:.2,night:1};
+ $('winSky').style.fill=P.sky;const o=$('sunMoon');o.style.fill=P.orb;o.setAttribute('cy',P.cy);
+ $('stars').style.display=P.stars?'':'none';$('nightShade').setAttribute('opacity',P.shade);return P}
+function render(){skyNow();
  $('catName').textContent=S.name;$('coins').textContent=S.coins;$('food').textContent=fmt(S.food);
  const st=STAGES[S.stage],sz=st.size;$('sizer').setAttribute('transform',`translate(200 286) scale(${sz}) translate(-200 -286)`);
  $('stageT').textContent=`${st.name} · day ${S.care+1}`;
