@@ -1,0 +1,68 @@
+/** Skills, levels (1–3) and stickers. */
+import { S } from './state'
+import type { SkillId, SkillStat } from './types'
+import { esc } from './util'
+
+/** Skill id -> [name, sticker name, sticker icon, sticker colour]. */
+export const SK: Record<SkillId, [string, string, string, string]> = {
+  math: ['Math', 'Math Whiz', '+−', '#e76f51'],
+  count: ['Counting', 'Counting Champ', '123', '#3aa864'],
+  clock: ['Telling time', 'Clock Master', '3:00', '#1f9e8f'],
+  sent: ['Sentences', 'Sentence Star', 'Aa', '#7b6cf6'],
+  spell: ['Word puzzles', 'Word Wizard', 'ABC', '#e98a3a'],
+  miss: ['Missing letters', 'Letter Detective', 'c_t', '#e0607e'],
+  pattern: ['Patterns', 'Pattern Pro', '246', '#4a90d9'],
+  opp: ['Opposites', 'Opposite Expert', '↑↓', '#a0522d'],
+  rhyme: ['Rhymes', 'Rhyme Star', '♪', '#b0417a'],
+}
+export const SKILL_IDS = Object.keys(SK) as SkillId[]
+
+/** [right first-try answers needed, name, colour] */
+export const TIERS: [number, string, string][] = [
+  [10, 'Bronze', '#d38b4a'],
+  [25, 'Silver', '#aab4be'],
+  [50, 'Gold', '#f2b632'],
+]
+
+export const skOf = (id: SkillId): SkillStat => (S.sk[id] ||= { r: 0, w: 0, lv: 1, rec: [] })
+export const tierOf = (id: SkillId): number => TIERS.filter((t) => skOf(id).r >= t[0]).length
+export const stickerCount = (): number => SKILL_IDS.reduce((n, id) => n + tierOf(id), 0)
+
+/** Skills that went up a level during the current round. */
+export const levelUps: SkillId[] = []
+
+/** Level rule: up after 4 of the last 5 right first try, down after 3 of 5 not right. */
+export function updateLevel(k: SkillStat): 'up' | 'down' | null {
+  if (k.rec.length < 5) return null
+  const c = k.rec.reduce((a, b) => a + b, 0)
+  if (c >= 4 && k.lv < 3) { k.lv++; k.rec = []; return 'up' }
+  if (c <= 2 && k.lv > 1) { k.lv--; k.rec = []; return 'down' }
+  return null
+}
+
+export function record(id: SkillId, ok: boolean): void {
+  const k = skOf(id)
+  ok ? k.r++ : k.w++
+  k.rec.push(ok ? 1 : 0)
+  if (k.rec.length > 5) k.rec.shift()
+  if (updateLevel(k) === 'up') levelUps.push(id)
+  const d = (S.log[S.day] ||= { rounds: 0, a: {} })
+  const a = (d.a[id] ||= [0, 0])
+  a[ok ? 0 : 1]++
+}
+
+const ROSETTE = (() => {
+  let p = ''
+  for (let i = 0; i < 32; i++) {
+    const a = (i * Math.PI) / 16, r = i % 2 ? 42 : 48
+    p += (i ? 'L' : 'M') + (50 + Math.sin(a) * r).toFixed(1) + ' ' + (50 - Math.cos(a) * r).toFixed(1)
+  }
+  return p + 'Z'
+})()
+
+/** Sticker picture. tier 0 = not won yet (grey). */
+export function sticker(id: SkillId, tier: number, sz: number): string {
+  const [, , ic, col] = SK[id], on = tier > 0, t = TIERS[Math.max(0, tier - 1)]
+  const fs = ic.length > 3 ? 19 : ic.length > 2 ? 24 : 30
+  return `<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" aria-hidden="true" style="${on ? '' : 'opacity:.3;filter:grayscale(1)'}"><path d="${ROSETTE}" fill="${on ? t[2] : '#c8c8c8'}"/><circle cx="50" cy="50" r="33" fill="${col}"/><circle cx="50" cy="50" r="28" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="4 5" opacity=".7"/><text x="50" y="${ic.length > 3 ? 57 : 60}" text-anchor="middle" font-family="Fredoka,system-ui,sans-serif" font-weight="700" font-size="${fs}" fill="#fff">${esc(ic)}</text></svg>`
+}

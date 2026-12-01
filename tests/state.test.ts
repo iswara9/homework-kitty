@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest'
+import { DEFAULT_SETTINGS } from '../src/config'
+import { updateLevel } from '../src/skills'
+import { asleepAt, dayKey, fresh, parseSave, rollDay, sim } from '../src/state'
+
+const at = (h: number, day = 1) => new Date(2026, 11, day, h, 0, 0).getTime()
+
+describe('saved games', () => {
+  it('loads a save from the first version (no skills, settings or review yet)', () => {
+    const old = { name: 'Mochi', coins: 12, food: 5.5, full: 60, happy: 70, sick: false, empty: 0, last: at(9), care: 4, day: dayKey(at(9)), feeds: 2, sickToday: false, stage: 0 }
+    const s = parseSave(JSON.stringify(old))
+    expect(s.coins).toBe(12)
+    expect(s.care).toBe(4)
+    expect(s.food).toBe(5.5)
+    expect(s.set).toEqual(DEFAULT_SETTINGS)
+    expect(s.sk).toEqual({})
+    expect(s.review).toEqual([])
+    expect(s.rounds).toBe(0)
+  })
+  it('keeps settings the player changed and adds new ones', () => {
+    const s = parseSave(JSON.stringify({ set: { rounds: 2 } }))
+    expect(s.set.rounds).toBe(2)
+    expect(s.set.bed).toBe(DEFAULT_SETTINGS.bed)
+  })
+  it('starts fresh if the save is broken', () => {
+    expect(parseSave('{not json').name).toBe('Mochi')
+  })
+})
+
+describe('bedtime and hunger', () => {
+  it('is asleep from 8 pm to 6 am by default', () => {
+    expect(asleepAt(at(19), DEFAULT_SETTINGS)).toBe(false)
+    expect(asleepAt(at(20), DEFAULT_SETTINGS)).toBe(true)
+    expect(asleepAt(at(3), DEFAULT_SETTINGS)).toBe(true)
+    expect(asleepAt(at(6), DEFAULT_SETTINGS)).toBe(false)
+  })
+  it('a cat fed at 7 pm is not sick by morning', () => {
+    const s = fresh(at(19))
+    s.full = 100
+    sim(s, 12, at(19)) // until 7 am: 1 h awake, 10 h asleep, 1 h awake
+    expect(s.sick).toBe(false)
+    expect(s.full).toBeCloseTo(100 - 12.5 - 10 * 12.5 * 0.35 - 12.5, 5)
+  })
+  it('gets hungry in 8 hours during the day', () => {
+    const s = fresh(at(7))
+    s.full = 100
+    sim(s, 8, at(7))
+    expect(s.full).toBeLessThan(1)
+  })
+  it('gets sick when the bowl stays empty for 6 hours', () => {
+    const s = fresh(at(7))
+    s.full = 0
+    sim(s, 6.25, at(7))
+    expect(s.sick).toBe(true)
+  })
+})
+
+describe('new day', () => {
+  it('counts a cared-for day, resets coin rounds, and grows the cat on day 10', () => {
+    const s = fresh(at(9))
+    s.care = 8; s.feeds = 3; s.rounds = 3
+    const grew = rollDay(s, at(9, 2))
+    expect(s.care).toBe(9)
+    expect(s.rounds).toBe(0)
+    expect(grew).toBe(1)
+  })
+  it('does not count a day with too few meals', () => {
+    const s = fresh(at(9))
+    s.feeds = 2
+    rollDay(s, at(9, 2))
+    expect(s.care).toBe(0)
+  })
+})
+
+describe('skill levels', () => {
+  it('goes up after 4 of 5 right, down after 3 of 5 wrong, stays between 1 and 3', () => {
+    const k = { r: 0, w: 0, lv: 1, rec: [1, 1, 0, 1, 1] }
+    expect(updateLevel(k)).toBe('up')
+    expect(k.lv).toBe(2)
+    k.rec = [0, 0, 1, 0, 1]
+    expect(updateLevel(k)).toBe('down')
+    expect(k.lv).toBe(1)
+    k.rec = [0, 0, 0, 0, 0]
+    expect(updateLevel(k)).toBe(null)
+    expect(k.lv).toBe(1)
+  })
+})

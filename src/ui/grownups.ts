@@ -1,0 +1,97 @@
+/** Grown-ups area: a small multiplication gate, the weekly report, settings and test buttons. */
+import { CFG } from '../config'
+import { SK, SKILL_IDS, skOf, tierOf } from '../skills'
+import { S, hourTxt, keyDate, reset, save, stageOf } from '../state'
+import type { SkillId } from '../types'
+import { $, R, esc } from '../util'
+import { grewUp, render, tick } from './scene'
+import { X, close, openSheet, toast } from './sheet'
+
+export function openGrownups(): void {
+  const a = 6 + R(4), b = 3 + R(7)
+  openSheet(`<div class="sh-top"><h2>Grown-ups only</h2>${X}</div><p>Please answer to continue.</p><div class="q">${a} × ${b} = ?</div>
+ <input class="nm" id="gate" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Answer"><button class="big" id="gOk">Continue</button><p class="fb no" id="gErr"></p>`, () => {
+    const go = () => {
+      if (+$<HTMLInputElement>('gate').value === a * b) report()
+      else $('gErr').textContent = 'Not quite. This part is for grown-ups.'
+    }
+    $('gOk').onclick = go
+    $('gate').onkeydown = (e) => { if (e.key === 'Enter') go() }
+  })
+}
+
+type Pair = [number, number]
+/** Totals for the last 7 days. */
+export function weekStats(): { days: number; rounds: number; per: Partial<Record<SkillId, Pair>> } {
+  const cut = new Date()
+  cut.setHours(0, 0, 0, 0)
+  cut.setDate(cut.getDate() - 6)
+  const per: Partial<Record<SkillId, Pair>> = {}
+  let rounds = 0, days = 0
+  for (const k of Object.keys(S.log).filter((k) => keyDate(k) >= cut)) {
+    const d = S.log[k]
+    rounds += d.rounds || 0
+    if (d.rounds) days++
+    for (const id of Object.keys(d.a) as SkillId[]) {
+      const p = (per[id] ||= [0, 0])
+      p[0] += d.a[id]![0]
+      p[1] += d.a[id]![1]
+    }
+  }
+  return { days, rounds, per }
+}
+
+const pct = (p: Pair): number => (p[0] + p[1] ? Math.round((100 * p[0]) / (p[0] + p[1])) : 0)
+
+function report(): void {
+  const w = weekStats()
+  let right = 0, wrong = 0
+  for (const p of Object.values(w.per)) { right += p![0]; wrong += p![1] }
+  const total = right + wrong
+  const ranked = SKILL_IDS.filter((id) => w.per[id] && w.per[id]![0] + w.per[id]![1] >= 5).sort((a, b) => pct(w.per[b]!) - pct(w.per[a]!))
+  const strong = ranked.filter((id) => pct(w.per[id]!) >= 80).slice(0, 3)
+  const weak = ranked.filter((id) => pct(w.per[id]!) < 70).reverse().slice(0, 3)
+  const sel = (id: string, vals: number[], cur: number, label: (v: number) => string | number) =>
+    `<select id="${id}">${vals.map((v) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${label(v)}</option>`).join('')}</select>`
+  const nm = esc(S.name)
+  const rows = SKILL_IDS.map((id) => {
+    const k = skOf(id), p = w.per[id] || [0, 0]
+    return `<tr><td>${SK[id][0]}</td><td>${k.lv} of 3</td><td>${p[0] + p[1] ? `${p[0]} of ${p[0] + p[1]} (${pct(p)}%)` : '–'}</td><td>${k.r + k.w ? pct([k.r, k.w]) + '%' : '–'}</td><td>${tierOf(id)} of 3</td></tr>`
+  }).join('')
+
+  openSheet(`<div class="sh-top"><h2>Grown-ups</h2>${X}</div>
+ <h3 class="sec">This week</h3>
+ <div class="stats"><div><b>${w.days}</b><span>days with homework</span></div><div><b>${w.rounds}</b><span>rounds</span></div><div><b>${total}</b><span>questions</span></div><div><b>${total ? Math.round((100 * right) / total) + '%' : '–'}</b><span>right first try</span></div></div>
+ <p class="sum"><b>Strong:</b> ${strong.length ? strong.map((id) => SK[id][0]).join(', ') : 'not enough answers yet'}<br>
+ <b>Needs practice:</b> ${weak.length ? weak.map((id) => SK[id][0]).join(', ') : ranked.length ? 'nothing stands out. Nice!' : 'not enough answers yet'}<br>
+ <b>Waiting to practice again:</b> ${S.review.length} question${S.review.length === 1 ? '' : 's'}</p>
+ <table class="rep"><thead><tr><th>Skill</th><th>Level</th><th>This week</th><th>All time</th><th>Stickers</th></tr></thead><tbody>${rows}</tbody></table>
+ <p class="kind">Percentages count answers that were right on the first try. Levels go up after 4 of 5 right in a row and down after 3 of 5 wrong.</p>
+ <h3 class="sec">Settings</h3>
+ <label class="set">Coin rounds per day ${sel('sR', [1, 2, 3, 4, 5], S.set.rounds, (v) => v)}</label>
+ <label class="set">Bedtime ${sel('sB', [19, 20, 21, 22], S.set.bed, hourTxt)}</label>
+ <label class="set">Wake-up time ${sel('sW', [5, 6, 7, 8], S.set.wake, hourTxt)}</label>
+ <label class="set">Read questions aloud <input type="checkbox" id="sV" ${S.set.voice ? 'checked' : ''}></label>
+ <h3 class="sec">How the cat works</h3>
+ <p>${nm} grows by days well cared for: fed at least ${CFG.FEEDS_FOR_CARE_DAY} times and never sick that day. Kitten on days 1–9 (eats ½ meal), young cat on days 10–29 (1 meal), adult from day 30 (2 meals). So far: ${S.care} cared-for day${S.care === 1 ? '' : 's'}, fed ${S.feeds} time${S.feeds === 1 ? '' : 's'} today.</p>
+ <p>Feed about every ${CFG.HOURS_PER_MEAL} hours. Hunger slows down while ${nm} sleeps. If the bowl stays empty for ${CFG.SICK_AFTER_EMPTY_H} hours, ${nm} gets sick until it gets medicine. Each right first-try answer pays ${CFG.COINS_PER_CORRECT} coin, in up to ${S.set.rounds} coin round${S.set.rounds > 1 ? 's' : ''} a day. Extra rounds are practice only.</p>
+ <h3 class="sec">Testing</h3>
+ <button class="big ghost" id="skip">Skip ahead 4 hours</button><button class="big ghost" id="addDay">Add 1 cared-for day</button><button class="big ghost" id="rst">Start over with a new cat</button>`, () => {
+    const num = (id: string, set: (v: number) => void) => ($<HTMLSelectElement>(id).onchange = (e) => { set(+(e.target as HTMLSelectElement).value); save(); render() })
+    num('sR', (v) => (S.set.rounds = v))
+    num('sB', (v) => (S.set.bed = v))
+    num('sW', (v) => (S.set.wake = v))
+    $<HTMLInputElement>('sV').onchange = (e) => { S.set.voice = (e.target as HTMLInputElement).checked; save() }
+    $('addDay').onclick = () => {
+      S.care++
+      const st = stageOf(S.care)
+      save(); close()
+      if (st > S.stage) { S.stage = st; save(); grewUp(st) } else toast('Now day ' + (S.care + 1))
+    }
+    $('skip').onclick = () => { S.last -= 4 * 36e5; tick(); toast('Skipped 4 hours') }
+    $('rst').onclick = () => {
+      $('rst').textContent = 'Tap again to erase everything'
+      $('rst').onclick = () => { reset(); render(); close(); toast('New game started') }
+    }
+  })
+}
