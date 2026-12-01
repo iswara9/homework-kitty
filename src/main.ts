@@ -1,0 +1,51 @@
+/** Start-up: draw the room, load the saved game, connect the buttons, keep time ticking. */
+import '@fontsource/fredoka/latin-400.css'
+import '@fontsource/fredoka/latin-500.css'
+import '@fontsource/fredoka/latin-600.css'
+import '@fontsource/fredoka/latin-700.css'
+import './styles.css'
+import { registerSW } from 'virtual:pwa-register'
+import { openHomework } from './quiz/flow'
+import { load } from './state'
+import { openGrownups } from './ui/grownups'
+import { openRename } from './ui/name'
+import { feed, mountScene, play, render, tick } from './ui/scene'
+import { initSheets, setAfterClose } from './ui/sheet'
+import { openShop } from './ui/shop'
+import { openStickerBook } from './ui/stickers'
+import { $ } from './util'
+
+mountScene()
+initSheets()
+setAfterClose(render)
+load()
+
+$('aFeed').onclick = feed
+$('aPlay').onclick = play
+$('aShop').onclick = () => { tick(); openShop() }
+$('aStick').onclick = () => { tick(); openStickerBook() }
+$('aQuiz').onclick = () => { tick(); openHomework() }
+$('nameBtn').onclick = openRename
+$('aParent').onclick = openGrownups
+
+tick()
+setInterval(tick, 30000)
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick() })
+
+// Offline support. Installed copies update themselves when a new version is online.
+registerSW({ immediate: true })
+
+/** Remove caches left by the old hand-written service worker (kitty-v1 … kitty-v8),
+ *  but only once the new one is in charge, so the game keeps working offline in between. */
+async function removeOldCaches(): Promise<void> {
+  if (!('caches' in window) || !('serviceWorker' in navigator)) return
+  const reg = await navigator.serviceWorker.getRegistration()
+  if (!reg?.active || reg.waiting || reg.installing) return
+  const keys = await caches.keys()
+  if (!keys.some((k) => k.startsWith('workbox-precache'))) return
+  await Promise.all(keys.filter((k) => k.startsWith('kitty-')).map((k) => caches.delete(k)))
+}
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.ready.then(removeOldCaches).catch(() => {})
+  navigator.serviceWorker.addEventListener('controllerchange', () => { removeOldCaches().catch(() => {}) })
+}
