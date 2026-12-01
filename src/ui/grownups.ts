@@ -75,13 +75,24 @@ function report(): void {
  <h3 class="sec">How the cat works</h3>
  <p>${nm} grows by days well cared for: fed at least ${CFG.FEEDS_FOR_CARE_DAY} times and never sick that day. Kitten on days 1–9 (eats ½ meal), young cat on days 10–29 (1 meal), adult from day 30 (2 meals). So far: ${S.care} cared-for day${S.care === 1 ? '' : 's'}, fed ${S.feeds} time${S.feeds === 1 ? '' : 's'} today.</p>
  <p>Feed about every ${CFG.HOURS_PER_MEAL} hours. Hunger slows down while ${nm} sleeps. If the bowl stays empty for ${CFG.SICK_AFTER_EMPTY_H} hours, ${nm} gets sick until it gets medicine. Each right first-try answer pays ${CFG.COINS_PER_CORRECT} coin, in up to ${S.set.rounds} coin round${S.set.rounds > 1 ? 's' : ''} a day. Extra rounds are practice only.</p>
- <h3 class="sec">Testing</h3>
- <button class="big ghost" id="skip">Skip ahead 4 hours</button><button class="big ghost" id="addDay">Add 1 cared-for day</button><button class="big ghost" id="rst">Start over with a new cat</button>`, () => {
+ ${import.meta.env.DEV ? '<h3 class="sec">Testing (only in npm run dev)</h3><button class="big ghost" id="skip">Skip ahead 4 hours</button><button class="big ghost" id="addDay">Add 1 cared-for day</button>' : ''}
+ <h3 class="sec">Start over</h3>
+ <button class="big ghost" id="rst">Start over with a new cat</button>`, () => {
     const num = (id: string, set: (v: number) => void) => ($<HTMLSelectElement>(id).onchange = (e) => { set(+(e.target as HTMLSelectElement).value); save(); render() })
     num('sR', (v) => (S.set.rounds = v))
     num('sB', (v) => (S.set.bed = v))
     num('sW', (v) => (S.set.wake = v))
     $<HTMLInputElement>('sV').onchange = (e) => { S.set.voice = (e.target as HTMLInputElement).checked; save() }
+    if (import.meta.env.DEV) bindDevTools()
+    $('rst').onclick = () => {
+      $('rst').textContent = 'Tap again to erase everything'
+      $('rst').onclick = () => { reset(); render(); close(); toast('New game started') }
+    }
+  })
+}
+
+/** Testing tools: shown only when running `npm run dev` (import.meta.env.DEV), never in the published game. */
+function bindDevTools(): void {
     $('addDay').onclick = () => {
       S.care++
       const st = stageOf(S.care)
@@ -89,9 +100,4 @@ function report(): void {
       if (st > S.stage) { S.stage = st; save(); grewUp(st) } else toast('Now day ' + (S.care + 1))
     }
     $('skip').onclick = () => { S.last -= 4 * 36e5; tick(); toast('Skipped 4 hours') }
-    $('rst').onclick = () => {
-      $('rst').textContent = 'Tap again to erase everything'
-      $('rst').onclick = () => { reset(); render(); close(); toast('New game started') }
-    }
-  })
 }
