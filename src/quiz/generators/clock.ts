@@ -2,8 +2,13 @@ import type { Question } from '../../types'
 import { R, pick, shuf } from '../../util'
 import type { Used } from './shared'
 
-/** Minutes used per level: o'clock, then half past, then quarters. */
-export const CLOCK_MINUTES = [[0], [0, 30], [0, 15, 30, 45]]
+/**
+ * Cambridge Primary Mathematics 0096
+ *  Level 1 – Stage 1: time to the hour (1Gt.03)
+ *  Level 2 – Stage 1: time to the hour and half hour (1Gt.03)
+ *  Level 3 – Stage 2: read time to five minutes on analogue clocks, written digitally (2Gt.02)
+ */
+export const CLOCK_MINUTES = [[0], [0, 30], [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]]
 
 export function clockSvg(h: number, m: number): string {
   const ha = ((h % 12) + m / 60) * 30, ma = m * 6
@@ -24,7 +29,10 @@ export function genClock(_used: Used, L: number): Question {
   const cand = shuf(
     L === 1
       ? [f(hh(h + 1), 0), f(hh(h - 1), 0), f(hh(h + 2), 0), f(h, 30)]
-      : [f(h, (m + 30) % 60), f(hh(h + 1), m), f(hh(h - 1), m), f(h, (m + 15) % 60), f(hh(h + 2), m)],
+      : L === 2
+        ? [f(h, (m + 30) % 60), f(hh(h + 1), m), f(hh(h - 1), m), f(hh(h + 1), (m + 30) % 60)]
+        // common mix-ups: 5 minutes off, half an hour off, the wrong hour
+        : [f(h, (m + 5) % 60), f(h, (m + 55) % 60), f(h, (m + 30) % 60), f(hh(h + 1), m), f(hh(h - 1), m)],
   )
   for (const c of cand) if (s.size < 4) s.add(c)
   const hint =

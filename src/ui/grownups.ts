@@ -66,7 +66,7 @@ function report(): void {
  <b>Needs practice:</b> ${weak.length ? weak.map((id) => SK[id][0]).join(', ') : ranked.length ? 'nothing stands out. Nice!' : 'not enough answers yet'}<br>
  <b>Waiting to practice again:</b> ${S.review.length} question${S.review.length === 1 ? '' : 's'}</p>
  <table class="rep"><thead><tr><th>Skill</th><th>Level</th><th>This week</th><th>All time</th><th>Stickers</th></tr></thead><tbody>${rows}</tbody></table>
- <p class="kind">Percentages count answers that were right on the first try. Levels go up after 4 of 5 right in a row and down after 3 of 5 wrong.</p>
+ <p class="kind">Questions follow the Cambridge Primary curriculum, Stages 1 and 2 (English and Mathematics). Percentages count answers that were right on the first try. Levels go up after 4 of 5 right in a row and down after 3 of 5 wrong.</p>
  <h3 class="sec">Settings</h3>
  <label class="set">Coin rounds per day ${sel('sR', [1, 2, 3, 4, 5], S.set.rounds, (v) => v)}</label>
  <label class="set">Bedtime ${sel('sB', [19, 20, 21, 22], S.set.bed, hourTxt)}</label>

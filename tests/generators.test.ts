@@ -3,7 +3,7 @@ import { GENERATORS } from '../src/quiz'
 import { CLOCK_MINUTES } from '../src/quiz/generators/clock'
 import { COUNT_RANGE } from '../src/quiz/generators/count'
 import { genMath } from '../src/quiz/generators/math'
-import { PATTERN_STEPS, genPattern } from '../src/quiz/generators/pattern'
+import { PATTERN_MAX, PATTERN_STEPS, genPattern } from '../src/quiz/generators/pattern'
 import { genSentence, isGrammar } from '../src/quiz/generators/sentence'
 import { SENTENCES, WORDS } from '../src/quiz/data'
 import type { SkillId } from '../src/types'
@@ -35,15 +35,28 @@ describe('every question type', () => {
 
 describe('levels', () => {
   const parse = (q: string) => q.match(/(\d+) ([+−]) (\d+)/)!.slice(1)
-  it('math stays within 10, then 20, then 50 + tens, and never goes below 0', () => {
-    const max = [10, 20, 90]
+  it('math follows Cambridge Stage 1–2: within 10, within 20, then two digits with no regrouping', () => {
     for (const L of levels) for (let i = 0; i < RUNS; i++) {
       const q = genMath(new Set(), L)
-      const [a, , b] = parse(q.q)
       expect(+q.ans).toBeGreaterThanOrEqual(0)
-      expect(+q.ans).toBeLessThanOrEqual(max[L - 1])
-      if (L < 3) expect(Math.max(+a, +b)).toBeLessThanOrEqual(max[L - 1])
       for (const o of q.opts!) expect(+o).toBeGreaterThanOrEqual(0)
+      const missing = q.q.match(/^\? \+ (\d+) = (\d+)$/)
+      if (missing) {
+        expect(L).toBeLessThan(3)
+        expect(+q.ans + +missing[1]).toBe(+missing[2])
+        expect(+missing[2]).toBe(L === 1 ? 10 : 20)
+        continue
+      }
+      const [a, op, b] = parse(q.q)
+      if (L < 3) {
+        expect(+q.ans).toBeLessThanOrEqual(L === 1 ? 10 : 20)
+        expect(Math.max(+a, +b)).toBeLessThanOrEqual(L === 1 ? 10 : 20)
+      } else {
+        expect(+q.ans).toBeLessThanOrEqual(99)
+        const ones = (n: string) => +n % 10, tens = (n: string) => Math.floor(+n / 10)
+        if (op === '+') { expect(ones(a) + ones(b)).toBeLessThan(10); expect(tens(a) + tens(b)).toBeLessThan(10) }
+        else { expect(ones(a)).toBeGreaterThanOrEqual(ones(b)); expect(tens(a)).toBeGreaterThanOrEqual(tens(b)) }
+      }
     }
   })
   it('counting uses the right range for each level', () => {
@@ -59,11 +72,15 @@ describe('levels', () => {
       expect(CLOCK_MINUTES[L - 1]).toContain(m)
     }
   })
-  it('patterns never use negative numbers', () => {
+  it('patterns count in 1s, 2s, 5s and 10s within 0–20 (level 1) or 0–100', () => {
     for (const L of levels) for (let i = 0; i < RUNS; i++) {
       const q = genPattern(new Set(), L)
-      for (const v of q.q.split(', ')) if (v !== '__') expect(+v).toBeGreaterThanOrEqual(0)
-      expect(PATTERN_STEPS[L - 1].length).toBeGreaterThan(0)
+      const nums = q.q.split(', ').map((v) => (v === '__' ? +q.ans : +v))
+      const step = nums[1] - nums[0]
+      expect(PATTERN_STEPS[L - 1]).toContain(step)
+      expect([1, 2, 5, 10]).toContain(Math.abs(step))
+      for (let k = 1; k < 5; k++) expect(nums[k] - nums[k - 1]).toBe(step)
+      for (const v of nums) { expect(v).toBeGreaterThanOrEqual(0); expect(v).toBeLessThanOrEqual(PATTERN_MAX[L - 1]) }
     }
   })
   it('level 1 sentences skip the grammar ones', () => {
@@ -71,6 +88,16 @@ describe('levels', () => {
       const q = genSentence(new Set(), 1)
       expect(isGrammar(SENTENCES.find((s) => s.text === q.q)!)).toBe(false)
     }
+  })
+  it('level 1 rhymes share a spelling pattern (rock, clock)', () => {
+    for (let i = 0; i < RUNS; i++) {
+      const q = GENERATORS.rhyme(new Set(), 1)
+      const w = q.q.replace('Which word rhymes with ', '').replace('?', '')
+      expect(q.ans.slice(-2)).toBe(w.slice(-2))
+    }
+  })
+  it('sentences stay within Stage 1–2 grammar (no irregular past tense)', () => {
+    expect(SENTENCES.some((s) => s.answer === 'went')).toBe(false)
   })
   it('word puzzles use 3, 4, then 5+ letter words', () => {
     for (const L of levels) for (let i = 0; i < 100; i++) {

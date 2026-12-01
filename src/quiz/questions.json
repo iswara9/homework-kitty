@@ -1,5 +1,5 @@
 {
-  "_help": "Edit the questions here. Words: 3 letters = level 1, 4 letters = level 2, 5+ letters = level 3. Sentences: use ___ for the blank and give 3 wrong answers. Sentences whose wrong answers are grammar words (is/are/am...) count as harder.",
+  "_help": "Edit the questions here. Words: 3 letters = level 1, 4 letters = level 2, 5+ letters = level 3. Sentences: use ___ for the blank and give 3 wrong answers; keep to Cambridge Primary Stage 1–2 grammar (plural -s/-es, verb endings -s/-ed/-ing, is/are/am). Sentences whose wrong answers are grammar words count as harder. Rhymes: words in a group must rhyme; groups with a shared spelling pattern (rock, clock) are used at level 1.",
   "words": [
     { "word": "cat", "clue": "A pet that says meow" },
     { "word": "dog", "clue": "A pet that barks" },
@@ -96,7 +96,6 @@
     { "text": "I ___ six years old.", "answer": "am", "wrong": ["is", "are", "be"] },
     { "text": "You ___ my best friend.", "answer": "are", "wrong": ["is", "am", "be"] },
     { "text": "We ___ two eyes.", "answer": "have", "wrong": ["has", "is", "am"] },
-    { "text": "Yesterday I ___ to the park.", "answer": "went", "wrong": ["go", "goes", "going"] },
     { "text": "Please ___ the door.", "answer": "close", "wrong": ["eat", "fly", "sing"] },
     { "text": "I put my books in my ___.", "answer": "bag", "wrong": ["cup", "ear", "tree"] },
     { "text": "An elephant is very ___.", "answer": "big", "wrong": ["small", "tiny", "short"] },
@@ -114,7 +113,7 @@
     { "text": "I ride my ___ to school.", "answer": "bike", "wrong": ["bed", "apple", "book"] },
     { "text": "It is cold, so I wear a ___.", "answer": "jacket", "wrong": ["swimsuit", "sandal", "sunhat"] },
     { "text": "Apples ___ on trees.", "answer": "grow", "wrong": ["swim", "fly", "read"] },
-    { "text": "My dad ___ a car.", "answer": "drives", "wrong": ["drive", "driving", "drived"] },
+    { "text": "My dad ___ a car.", "answer": "drives", "wrong": ["drive", "driving", "be"] },
     { "text": "Monkeys like to eat ___.", "answer": "bananas", "wrong": ["rocks", "shoes", "cars"] },
     { "text": "We borrow books at the ___.", "answer": "library", "wrong": ["pool", "farm", "zoo"] },
     { "text": "A doctor works in a ___.", "answer": "hospital", "wrong": ["bakery", "farm", "zoo"] },
@@ -122,8 +121,14 @@
     { "text": "A cat has a long ___.", "answer": "tail", "wrong": ["nose", "wing", "horn"] },
     { "text": "Fish can ___ in the water.", "answer": "swim", "wrong": ["walk", "fly", "climb"] },
     { "text": "I write with a ___.", "answer": "pencil", "wrong": ["spoon", "plate", "sock"] },
-    { "text": "The kitten ___ with a ball.", "answer": "plays", "wrong": ["play", "playing", "plaies"] },
-    { "text": "Two plus two is ___.", "answer": "four", "wrong": ["three", "five", "six"] }
+    { "text": "The kitten ___ with a ball.", "answer": "plays", "wrong": ["play", "playing", "player"] },
+    { "text": "Two plus two is ___.", "answer": "four", "wrong": ["three", "five", "six"] },
+    { "text": "I have two ___.", "answer": "cats", "wrong": ["cat", "catting", "happy"] },
+    { "text": "There are three ___ on the tree.", "answer": "birds", "wrong": ["bird", "birding", "flying"] },
+    { "text": "She is ___ a picture.", "answer": "drawing", "wrong": ["draws", "drawed", "draw"] },
+    { "text": "We ___ football yesterday.", "answer": "played", "wrong": ["play", "playing", "plays"] },
+    { "text": "The dog is ___ in the garden.", "answer": "running", "wrong": ["run", "runs", "runned"] },
+    { "text": "I put two ___ in the box.", "answer": "boxes", "wrong": ["box", "boxs", "boxing"] }
   ],
   "opposites": [
     ["hot", "cold"],
@@ -157,7 +162,6 @@
     ["dog", "log", "frog"],
     ["sun", "run", "fun", "bun"],
     ["bed", "red"],
-    ["cake", "lake", "bake"],
     ["car", "star", "jar"],
     ["bee", "tree", "three"],
     ["ball", "tall", "wall"],
@@ -168,10 +172,13 @@
     ["boat", "coat", "goat"],
     ["mouse", "house"],
     ["moon", "spoon", "soon"],
-    ["ten", "hen", "pen"],
     ["fox", "box", "socks"],
     ["night", "light", "kite"],
     ["cook", "book", "look"],
-    ["bear", "chair", "pear"]
+    ["bear", "chair", "pear"],
+    ["rock", "clock", "sock", "lock"],
+    ["whale", "snail", "tail", "nail"],
+    ["hen", "ten", "pen", "men"],
+    ["cake", "snake", "lake", "rake"]
   ]
 }

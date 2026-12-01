@@ -19,6 +19,22 @@ Play: https://iswara9.github.io/homework-kitty/
 On iPad (Safari) or Android (Chrome), open the link and choose "Add to Home Screen".
 After the first visit it works offline. Progress is saved on each device.
 
+## Curriculum
+
+Questions follow the Cambridge Primary curriculum frameworks for **Stage 1 and Stage 2**
+(English 0058, Mathematics 0096). Each skill's 3 levels step through the stages:
+
+| Skill | Level 1 | Level 2 | Level 3 | Objectives |
+|---|---|---|---|---|
+| Math | add/subtract within 10, complements of 10 | answers 0–20, complements of 20 | two-digit numbers, no regrouping | 1Ni.04, 1Ni.05, 2Ni.03, 2Ni.04 |
+| Counting | 3–10 objects | 6–15 | 11–20 | 1Nc.01 |
+| What comes next? | count on in 1s/2s, back in 1s (0–20) | count on in 2s, 5s, 10s (0–100) | on and back in 1s, 2s, 5s, 10s | 1Nc.04, 2Nc.04, 2Nc.06 |
+| Telling time | o'clock | half past | to five minutes | 1Gt.03, 2Gt.02 |
+| Rhymes | shared spelling (rock, clock) | any rhyme (whale, snail) | same | 1Ww.03, 1Rv.05, 2Ww.03 |
+| Word puzzles, missing letters | 3-letter words | 4-letter words | 5+ letters | 1Rw.05, 1Ww.05, 1Ww.06, 2Ww.08 |
+| Sentences | word meaning | adds grammar | more grammar: plurals, -s/-ed/-ing, is/are | 1Rv.01, 1Rg.05, 1Ww.04, 2Wg.07, 2Wg.09 |
+| Opposites | 3 choices | 4 choices | 4 choices | vocabulary and word meaning (1Rv.01, 2Rv.01) |
+
 ## Working on the game
 
 Needs [Node.js](https://nodejs.org) 22 or newer.
