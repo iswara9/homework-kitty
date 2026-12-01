@@ -90,3 +90,18 @@ describe('questions.json', () => {
     }
   })
 })
+
+describe('a round', () => {
+  it('has the configured number of questions, with no repeated question', async () => {
+    const { makeQuiz, questionKey } = await import('../src/quiz')
+    const { CFG } = await import('../src/config')
+    const state = await import('../src/state')
+    state.load()
+    for (let i = 0; i < 200; i++) {
+      const qs = makeQuiz([], Date.now())
+      expect(qs).toHaveLength(CFG.QUESTIONS)
+      const keys = qs.map(questionKey)
+      expect(new Set(keys).size).toBe(keys.length)
+    }
+  })
+})

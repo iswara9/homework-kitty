@@ -30,9 +30,17 @@ export function makeQuiz(review: ReviewItem[] = S.review, t: number = now()): Qu
   })
   const ids = shuf((Object.keys(GENERATORS) as SkillId[]).filter((id) => !back.some((q) => q.skill === id)))
   const out = [...back]
+  const seen = new Set(out.map(questionKey))
   for (let i = 0; out.length < CFG.QUESTIONS; i++) {
     const id = ids[i % ids.length]
-    out.push(GENERATORS[id](used, skOf(id).lv))
+    // with more questions than skills a skill comes twice: make sure it isn't the same question
+    let q: Question, tries = 0
+    do { q = GENERATORS[id](used, skOf(id).lv) } while (seen.has(questionKey(q)) && tries++ < 20)
+    seen.add(questionKey(q))
+    out.push(q)
   }
   return shuf(out)
 }
+
+/** Two questions are the same if they ask the same thing with the same picture. */
+export const questionKey = (q: Question): string => [q.skill, q.q, q.ans, q.clue ?? '', q.pic ?? ''].join('|')

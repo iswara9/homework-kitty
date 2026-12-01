@@ -3,7 +3,7 @@ import type { Settings } from './types'
 /** Game balance. Change numbers here. */
 export const CFG = {
   FEEDS_FOR_CARE_DAY: 3,
-  QUESTIONS: 5,
+  QUESTIONS: 10,
   COINS_PER_CORRECT: 1,
   FOOD_PRICE: 1,
   MEALS_PER_BAG: 2,
@@ -15,7 +15,7 @@ export const CFG = {
   /** Hunger speed while asleep (0.35 = about a third). */
   NIGHT_RATE: 0.35,
   REVIEW_DAYS: 2,
-  MAX_REVIEW_PER_ROUND: 2,
+  MAX_REVIEW_PER_ROUND: 3,
 } as const
 
 /** Where the save lives in the browser. Never change this, or players lose their cat. */
