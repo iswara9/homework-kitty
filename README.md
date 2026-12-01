@@ -6,7 +6,7 @@ to earn coins, then buy food and medicine. The cat grows from kitten to adult ov
 days of good care.
 
 Built to support learning without encouraging long play sessions:
-- Up to 3 coin rounds a day (grown-ups can change this); extra rounds are practice only.
+- Up to 2 coin rounds a day by default (grown-ups can change this); extra rounds are practice only.
 - The cat sleeps at bedtime (8 pm to 6 am by default) and homework closes.
 - Each skill has 3 levels that adapt to how the child is doing.
 - Wrong answers get a hint and a second try, and come back for practice 2 days later.

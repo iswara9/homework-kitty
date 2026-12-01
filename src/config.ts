@@ -21,7 +21,7 @@ export const CFG = {
 /** Where the save lives in the browser. Never change this, or players lose their cat. */
 export const SAVE_KEY = 'homework-kitty-v1'
 
-export const DEFAULT_SETTINGS: Settings = { rounds: 3, bed: 20, wake: 6, voice: true }
+export const DEFAULT_SETTINGS: Settings = { rounds: 2, bed: 20, wake: 6, voice: true }
 
 /** Growth stages: `from` is the number of cared-for days needed. */
 export const STAGES = [
