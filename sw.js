@@ -1,5 +1,5 @@
 // Bump VERSION whenever you upload changed files, so iPads pick up the update.
-const VERSION = 'kitty-v6';
+const VERSION = 'kitty-v7';
 const FILES = ['./', 'index.html', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'fonts/fredoka-400.woff2', 'fonts/fredoka-500.woff2', 'fonts/fredoka-600.woff2', 'fonts/fredoka-700.woff2'];
