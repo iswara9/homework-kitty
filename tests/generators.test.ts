@@ -6,13 +6,13 @@ import { genMath } from '../src/quiz/generators/math'
 import { PATTERN_MAX, PATTERN_STEPS, genPattern } from '../src/quiz/generators/pattern'
 import { genSentence, isGrammar } from '../src/quiz/generators/sentence'
 import { SENTENCES, WORDS } from '../src/quiz/data'
-import type { SkillId } from '../src/types'
+import type { HomeworkSkill } from '../src/types'
 
 const RUNS = 400
 const levels = [1, 2, 3]
 
 describe('every question type', () => {
-  for (const id of Object.keys(GENERATORS) as SkillId[]) {
+  for (const id of Object.keys(GENERATORS) as HomeworkSkill[]) {
     for (const L of levels) {
       it(`${id} level ${L}: the right answer is one of the choices, choices are different`, () => {
         for (let i = 0; i < RUNS; i++) {

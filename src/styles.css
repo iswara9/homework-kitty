@@ -129,3 +129,36 @@ input.nm{font:inherit;font-size:22px;width:100%;padding:12px;border-radius:14px;
 @keyframes squish{40%{transform:scale(1.06,.92)}75%{transform:scale(.97,1.04)}}
 @keyframes wiggle{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
 @media (prefers-reduced-motion:reduce){.cat,.tail,.pop,.sheet,.mover.run,.cat.pat,.cat.tickle{animation:none}}
+
+/* ---------- murojaah (Juz 30) ---------- */
+.ar{font-family:'Amiri Quran','Amiri',serif;direction:rtl;text-align:right;line-height:2.1;margin:0}
+.act.quran{width:100%;flex-direction:row;justify-content:center;gap:14px;min-height:72px;margin-top:10px;background:#2e7d5b;border-color:#215c43;color:#fff;box-shadow:0 4px 0 #215c43;font-size:19px}
+.act.quran svg{width:40px;height:40px}
+.act.quran .qt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}
+.act.quran .qt span{font-size:13px;font-weight:500;opacity:.85}
+.ayat{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:10px 14px;margin-top:10px}
+.ayat[hidden]{display:none}
+.ayat.fade{animation:ayatIn .8s ease-out}
+@keyframes ayatIn{from{opacity:0;transform:translateY(-4px)}}
+.ayat-t{flex:1}
+.ayat .ar{font-size:clamp(22px,4.6vw,28px);color:var(--ink)}
+.ayat .tr{margin:2px 0 0;font-size:15px;color:var(--soft);font-style:italic}
+.ayat .ref{font-size:13px;color:#2e7d5b;font-weight:600}
+.playA{flex:none;width:52px;height:52px;border-radius:50%;background:#2e7d5b;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #215c43}
+.playA.small{width:44px;height:44px;box-shadow:0 2px 0 #215c43}
+.playA.playing{background:var(--gold);box-shadow:0 2px 0 #c98d12;animation:talk .8s ease-in-out infinite}
+.ayah{display:flex;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 14px;margin:8px 0}
+.ayah .ar{flex:1;font-size:clamp(26px,6vw,34px)}
+.q.small{font-size:clamp(20px,4.6vw,26px)}
+.aopts{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.aopt{display:flex;gap:10px;align-items:center}
+.opt.ar{flex:1;font-size:clamp(22px,5vw,28px);font-weight:400;line-height:2;padding:8px 14px;text-align:right}
+.surahs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.sur{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 10px;cursor:pointer}
+.sur input{width:24px;height:24px;accent-color:#2e7d5b;flex:none}
+.sur span{display:grid;grid-template-columns:1fr auto;column-gap:6px;line-height:1.25;min-width:0}
+.sur b{font-size:15px}.sur i{font-style:normal;font-family:'Amiri Quran',serif;font-size:17px}
+.sur small{grid-column:1/-1;font-size:12px;color:var(--soft)}
+.sur:has(input:checked){border-color:#2e7d5b;background:light-dark(#e6f4ec,#1f3a2e)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (prefers-reduced-motion:reduce){.ayat.fade,.playA.playing{animation:none}}

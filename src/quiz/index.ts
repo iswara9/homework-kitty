@@ -1,8 +1,10 @@
 /** Builds a round of questions: missed questions that are due again, plus new ones at each skill's level. */
 import { CFG } from '../config'
-import { skOf } from '../skills'
+import { QURAN_SKILLS, isQuranSkill, skOf } from '../skills'
 import { S } from '../state'
-import type { Question, ReviewItem, SkillId } from '../types'
+import type { HomeworkSkill, Question, QuizMode, ReviewItem } from '../types'
+import { memorized } from '../murojaah/data'
+import { MUROJAAH } from '../murojaah/questions'
 import { now, shuf } from '../util'
 import { genClock } from './generators/clock'
 import { genCount } from './generators/count'
@@ -15,20 +17,21 @@ import { genSentence } from './generators/sentence'
 import type { Used } from './generators/shared'
 import { genSpell } from './generators/spell'
 
-export const GENERATORS: Record<SkillId, (used: Used, level: number) => Question> = {
+export const GENERATORS: Record<HomeworkSkill, (used: Used, level: number) => Question> = {
   math: genMath, count: genCount, clock: genClock, sent: genSentence, spell: genSpell,
   miss: genMissing, pattern: genPattern, opp: genOpposite, rhyme: genRhyme,
 }
 
-export function makeQuiz(review: ReviewItem[] = S.review, t: number = now()): Question[] {
+export function makeQuiz(review: ReviewItem[] = S.review, t: number = now(), mode: QuizMode = 'homework'): Question[] {
+  if (mode === 'murojaah') return makeMurojaah(review, t)
   const used: Used = new Set()
-  const due = review.filter((x) => x.due <= t).slice(0, CFG.MAX_REVIEW_PER_ROUND)
+  const due = review.filter((x) => x.due <= t && !isQuranSkill(x.q.skill)).slice(0, CFG.MAX_REVIEW_PER_ROUND)
   const back = due.map((x) => {
     const q: Question = { ...x.q, review: true, rid: x.id }
     if (q.opts) q.opts = shuf(q.opts)
     return q
   })
-  const ids = shuf((Object.keys(GENERATORS) as SkillId[]).filter((id) => !back.some((q) => q.skill === id)))
+  const ids = shuf((Object.keys(GENERATORS) as HomeworkSkill[]).filter((id) => !back.some((q) => q.skill === id)))
   const out = [...back]
   const seen = new Set(out.map(questionKey))
   for (let i = 0; out.length < CFG.QUESTIONS; i++) {
@@ -43,4 +46,26 @@ export function makeQuiz(review: ReviewItem[] = S.review, t: number = now()): Qu
 }
 
 /** Two questions are the same if they ask the same thing with the same picture. */
-export const questionKey = (q: Question): string => [q.skill, q.q, q.ans, q.clue ?? '', q.pic ?? ''].join('|')
+export const questionKey = (q: Question): string => [q.skill, q.q, q.ans, q.clue ?? '', q.pic ?? '', q.arabic ?? '', q.label ?? ''].join('|')
+
+/** A murojaah round: missed murojaah questions that are due again, then the 4 types in turn,
+ *  using only the surahs a grown-up marked as memorized. */
+export function makeMurojaah(review: ReviewItem[] = S.review, t: number = now(), surahs: number[] = S.set.surahs): Question[] {
+  const pool = memorized(surahs)
+  if (!pool.length) return []
+  const back = review.filter((x) => x.due <= t && isQuranSkill(x.q.skill) && pool.some((s) => s.n === x.q.surah))
+    .slice(0, CFG.MAX_REVIEW_PER_ROUND)
+    .map((x): Question => ({ ...x.q, review: true, rid: x.id }))
+  const used = new Set<string>()
+  const out = [...back]
+  const seen = new Set(out.map(questionKey))
+  const order = shuf(QURAN_SKILLS)
+  for (let i = 0; out.length < CFG.QUESTIONS && i < CFG.QUESTIONS * 6; i++) {
+    const id = order[i % order.length]
+    const q = MUROJAAH[id](pool, used, skOf(id).lv)
+    if (seen.has(questionKey(q))) continue
+    seen.add(questionKey(q))
+    out.push(q)
+  }
+  return shuf(out)
+}

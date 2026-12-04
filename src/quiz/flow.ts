@@ -1,10 +1,11 @@
-/** One round of homework: showing questions, hints and second tries, then the results. */
+/** One round of homework or murojaah: showing questions, hints and second tries, then the results. */
 import { beep } from '../audio'
 import { CFG } from '../config'
 import { SK, SKILL_IDS, TIERS, levelUps, record, skOf, sticker, tierOf } from '../skills'
 import { speak } from '../speech'
 import { S, asleep, hourTxt, save } from '../state'
-import type { Question, SkillId } from '../types'
+import type { Question, QuizMode, SkillId } from '../types'
+import { playAyah, stopAyah } from '../murojaah/audio'
 import { $, R, clamp, esc, now, pick } from '../util'
 import { fx } from '../ui/scene'
 import { X, openSheet } from '../ui/sheet'
@@ -20,8 +21,10 @@ let res: Result[] = []
 let picked: number[] = []
 let tries = 0
 let paid = true
+let mode: QuizMode = 'homework'
 let before: Record<string, number> = {}
 
+const PLAY = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg>'
 const SPEAKER = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'
 
 /** The Homework button: closed at bedtime, practice-only after the day's coin rounds. */
@@ -39,9 +42,30 @@ export function openHomework(): void {
   startQuiz(true)
 }
 
-export function startQuiz(isPaid: boolean): void {
+/** The Murojaah button: Juz 30 review of the surahs a grown-up marked as memorized.
+ *  Shares the daily coin rounds and bedtime with homework. */
+export function openMurojaah(): void {
+  const nm = esc(S.name)
+  if (asleep()) {
+    openSheet(`<div class="sh-top"><h2>Good night!</h2>${X}</div><p class="lead">${nm} is fast asleep. Murojaah opens again at ${hourTxt(S.set.wake)}.</p><button class="big" data-close>OK</button>`)
+    return
+  }
+  if (!S.set.surahs.length) {
+    openSheet(`<div class="sh-top"><h2>Murojaah · Juz 30</h2>${X}</div><p class="lead">Ask a grown-up to choose the surahs you have memorized.</p><p>Grown-ups: open <b>Grown-ups → Murojaah</b> and tick the surahs.</p><button class="big" data-close>OK</button>`)
+    return
+  }
+  if (S.rounds >= S.set.rounds) {
+    openSheet(`<div class="sh-top"><h2>All coins earned today!</h2>${X}</div><p class="lead">MasyaAllah, you worked hard today. New coin rounds come tomorrow.</p><p>You can still do murojaah for practice. There are no coins, but you can still win stickers.</p><button class="big" id="prac">Murojaah for practice</button><button class="big ghost" data-close>Not now</button>`,
+      () => ($('prac').onclick = () => startQuiz(false, 'murojaah')))
+    return
+  }
+  startQuiz(true, 'murojaah')
+}
+
+export function startQuiz(isPaid: boolean, m: QuizMode = 'homework'): void {
   paid = isPaid
-  Q = makeQuiz()
+  mode = m
+  Q = makeQuiz(undefined, undefined, m)
   qi = 0
   res = []
   levelUps.length = 0
@@ -56,28 +80,36 @@ function showQ(): void {
   const q = Q[qi]
   picked = []
   tries = 0
-  const head = `<div class="sh-top"><h2>Question ${qi + 1} of ${Q.length}</h2><button class="spk" id="spk" aria-label="Read the question out loud">${SPEAKER}</button>${X.replace('Close', 'Stop homework')}</div>${dots()}<div class="kind">${q.review ? 'Practice again · ' : ''}${q.kind} · level ${skOf(q.skill).lv}${paid ? '' : ' · practice round'}</div>`
+  const head = `<div class="sh-top"><h2>Question ${qi + 1} of ${Q.length}</h2><button class="spk" id="spk" aria-label="Read the question out loud">${SPEAKER}</button>${X.replace('Close', 'Stop')}</div>${dots()}<div class="kind">${mode === 'murojaah' ? 'Murojaah · ' : ''}${q.review ? 'Practice again · ' : ''}${q.kind} · level ${skOf(q.skill).lv}${paid ? '' : ' · practice round'}${q.label ? `<br>${esc(q.label)}` : ''}</div>`
+  const ayah = q.arabic
+    ? `<div class="ayah">${q.audio ? `<button class="playA" data-k="${q.audio}" aria-label="Play the ayah">${PLAY}</button>` : ''}<p class="ar" lang="ar" dir="rtl">${q.arabic}</p></div>`
+    : ''
+  const options = q.optArabic
+    ? `<div class="aopts">${q.opts!.map((o, i) => `<div class="aopt"><button class="opt ar" data-i="${i}" lang="ar" dir="rtl">${o}</button><button class="playA small" data-k="${q.optAudio![i]}" aria-label="Listen to this ayah">${PLAY}</button></div>`).join('')}</div>`
+    : `<div class="opts">${q.opts?.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('') ?? ''}</div>`
   const body = q.spell
     ? `<div class="clue">${q.clue}</div><div class="slots" id="slots"></div><div class="tiles" id="tiles">${q.letters!.map((c, i) => `<button class="tile" data-i="${i}">${c}</button>`).join('')}</div><button class="big ghost" id="clr">Clear</button>`
-    : `${q.pic ? `<div class="pic">${q.pic}</div>` : ''}<div class="q">${q.q}</div>${q.clue ? `<div class="clue">Clue: ${q.clue}</div>` : ''}<div class="opts">${q.opts!.map((o) => `<button class="opt" data-v="${o}">${o}</button>`).join('')}</div>`
+    : `${q.pic ? `<div class="pic">${q.pic}</div>` : ''}${ayah}<div class="q${q.arabic || q.optArabic ? ' small' : ''}">${q.q}</div>${q.clue ? `<div class="clue">Clue: ${q.clue}</div>` : ''}${options}`
   openSheet(head + body + `<div class="fb" id="fb" aria-live="polite"></div><button class="big" id="nx" style="display:none">${qi + 1 < Q.length ? 'Next' : 'See my coins'}</button>`, () => {
     const done = () => res.length > qi
-    $('spk').onclick = () => speak(q.say, true)
+    $('spk').onclick = () => { stopAyah(); speak(q.say, true) }
+    document.querySelectorAll<HTMLButtonElement>('.playA').forEach((b) => (b.onclick = () => playAyah(b.dataset.k!, b)))
     if (q.spell) bindSpelling(q, done)
     else bindChoices(q, done)
-    $('nx').onclick = () => { qi++; qi < Q.length ? showQ() : finish() }
-    if (S.set.voice) speak(q.say)
+    $('nx').onclick = () => { stopAyah(); qi++; qi < Q.length ? showQ() : finish() }
+    // murojaah plays the recitation instead of reading the question with the computer voice
+    if (S.set.voice) { if (q.audio) playAyah(q.audio, document.querySelector<HTMLElement>('.ayah .playA')); else speak(q.say) }
   })
 }
 
 function bindChoices(q: Question, done: () => boolean): void {
   document.querySelectorAll<HTMLButtonElement>('.opt').forEach((b) => (b.onclick = () => {
     if (done()) return
-    if (b.dataset.v === q.ans) { b.classList.add('ok'); finalize(tries ? 'help' : 'ok') }
+    if (q.opts![+b.dataset.i!] === q.ans) { b.classList.add('ok'); finalize(tries ? 'help' : 'ok') }
     else if (!tries) { tries = 1; b.classList.add('no'); b.disabled = true; hintNow(q) }
     else {
       b.classList.add('no')
-      document.querySelector(`.opt[data-v="${q.ans}"]`)?.classList.add('ok')
+      document.querySelectorAll<HTMLButtonElement>('.opt').forEach((o) => { if (q.opts![+o.dataset.i!] === q.ans) o.classList.add('ok') })
       finalize('no')
     }
   }))
@@ -112,6 +144,7 @@ function hintNow(q: Question): void {
   const fb = $('fb')
   fb.className = 'fb hint'
   fb.textContent = 'Almost! Hint: ' + q.hint + ' Try again.'
+  stopAyah()
   if (S.set.voice) speak(q.hintSay || 'Almost! ' + q.hint + ' Try again.')
 }
 
@@ -126,14 +159,17 @@ function finalize(r: Result): void {
     delete c.review
     delete c.rid
     S.review.push({ id: now() + '-' + R(1e6), due: now() + CFG.REVIEW_DAYS * 864e5, q: c })
-    if (S.review.length > 30) S.review.shift()
+    if (S.review.length > 40) S.review.shift()
   }
   save()
   beep(r !== 'no')
   const ans = q.spell ? q.ans.toUpperCase() : q.ans
-  const msg = r === 'ok' ? pick(['Great job!', 'You got it!', 'Super!', 'Well done!'])
+  const quran = mode === 'murojaah'
+  const msg = r === 'ok' ? pick(quran ? ['MasyaAllah, great job!', 'MasyaAllah!', 'Well done!', 'Barakallah, you got it!'] : ['Great job!', 'You got it!', 'Super!', 'Well done!'])
     : r === 'help' ? 'You got it with a hint. Well done!'
+    : q.optArabic ? 'Good try! The right ayah is shown in green. We will practice it again soon.'
     : `Good try! The answer is ${ans}. We will practice it again soon.`
+  stopAyah()
   const fb = $('fb')
   fb.className = 'fb ' + (r === 'no' ? 'no' : 'ok')
   fb.textContent = msg
@@ -155,21 +191,22 @@ function finish(): void {
   save()
   const news = SKILL_IDS.filter((id) => tierOf(id) > before[id])
   const left = S.set.rounds - S.rounds, nm = esc(S.name)
+  const quran = mode === 'murojaah'
   const newStickers = (ids: SkillId[]) => ids.map((id) => `<div>${sticker(id, tierOf(id), 92)}<span>${TIERS[tierOf(id) - 1][1]} ${SK[id][1]}</span></div>`).join('')
-  openSheet(`<div class="sh-top"><h2>Homework done!</h2>${X}</div>${dots()}
+  openSheet(`<div class="sh-top"><h2>${quran ? 'Murojaah done!' : 'Homework done!'}</h2>${X}</div>${dots()}
  <div class="result"><div class="kind">You got ${c} of ${Q.length} right on the first try${paid ? ' and earned' : ''}</div>
  ${paid ? `<div class="n"><i class="coin" style="display:inline-block;width:48px;height:48px;vertical-align:-4px"></i> ${earn}</div>` : '<p class="lead">Practice round: no coins, but your brain got stronger!</p>'}
  ${news.length ? `<div class="news"><b>New sticker${news.length > 1 ? 's' : ''}!</b><div class="newrow">${newStickers(news)}</div></div>` : ''}
  ${levelUps.length ? `<p class="lvup">Level up! ${levelUps.map((id) => `${SK[id][0]} is now level ${skOf(id).lv}`).join(' · ')}</p>` : ''}
- <p>${c === Q.length ? `Perfect! ${nm} is so proud of you!` : `${nm} says thank you!`}</p>
+ <p>${c === Q.length ? `${quran ? 'MasyaAllah, perfect!' : 'Perfect!'} ${nm} is so proud of you!` : `${nm} says thank you!`}</p>
  ${paid && left <= 0 ? `<p class="lead">That was your last coin round today. Great work! Time to rest your brain and play with ${nm}.</p>` : ''}</div>
- ${asleep() ? '' : left > 0 ? `<button class="big" id="again">More homework (${left} coin round${left > 1 ? 's' : ''} left)</button>` : ''}
+ ${asleep() ? '' : left > 0 ? `<button class="big" id="again">More ${quran ? 'murojaah' : 'homework'} (${left} coin round${left > 1 ? 's' : ''} left)</button>` : ''}
  <button class="big ghost" id="toShop">Go to the shop</button>${left <= 0 ? `<button class="big ghost" data-close>Back to ${nm}</button>` : ''}`, () => {
     const again = document.getElementById('again')
-    if (again) again.onclick = () => startQuiz(true)
+    if (again) again.onclick = () => startQuiz(true, mode)
     $('toShop').onclick = openShop
   })
   fx()
   if (news.length) for (let i = 0; i < 5; i++) setTimeout(fx, i * 200)
-  if (S.set.voice) speak(news.length ? 'You won a new sticker!' : c === Q.length ? 'Perfect!' : 'Homework done!')
+  if (S.set.voice) speak(news.length ? 'You won a new sticker!' : c === Q.length ? 'Perfect!' : quran ? 'Murojaah done!' : 'Homework done!')
 }

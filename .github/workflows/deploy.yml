@@ -32,6 +32,14 @@ jobs:
         run: npm run typecheck
       - name: Tests
         run: npm test
+      # Juz 30 recitation (one mp3 per ayah). Kept in a cache so it is only downloaded once.
+      - name: Restore recitation audio
+        uses: actions/cache@v4
+        with:
+          path: public/audio
+          key: quran-audio-alafasy-juz30-v1
+      - name: Download recitation audio
+        run: npm run audio
       - name: Build
         run: npm run build
       - if: github.event_name != 'pull_request'

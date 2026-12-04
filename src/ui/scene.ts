@@ -81,6 +81,7 @@ export function render(): void {
   const left = S.set.rounds - S.rounds
   $('quizSub').textContent = night ? 'Opens at ' + hourTxt(S.set.wake) : left > 0 ? `${left} coin round${left > 1 ? 's' : ''} left` : 'Practice for fun'
   $('playSub').textContent = night ? 'Shh… sleeping' : 'Chase the yarn'
+  $('quranSub').textContent = night ? 'Opens at ' + hourTxt(S.set.wake) : S.set.surahs.length ? `Juz 30 · ${S.set.surahs.length} surah${S.set.surahs.length > 1 ? 's' : ''}` : 'Juz 30 · ask a grown-up to set up'
 
   const n = S.name
   let msg: string

@@ -3,9 +3,12 @@ import '@fontsource/fredoka/latin-400.css'
 import '@fontsource/fredoka/latin-500.css'
 import '@fontsource/fredoka/latin-600.css'
 import '@fontsource/fredoka/latin-700.css'
+import '@fontsource/amiri-quran/arabic-400.css'
 import './styles.css'
 import { registerSW } from 'virtual:pwa-register'
-import { openHomework } from './quiz/flow'
+import { openHomework, openMurojaah } from './quiz/flow'
+import { stopAyah } from './murojaah/audio'
+import { refreshAyatCard } from './murojaah/ayatCard'
 import { load } from './state'
 import { openGrownups } from './ui/grownups'
 import { openRename } from './ui/name'
@@ -17,7 +20,7 @@ import { $ } from './util'
 
 mountScene()
 initSheets()
-setAfterClose(render)
+setAfterClose(() => { stopAyah(); render() })
 load()
 
 $('aFeed').onclick = feed
@@ -25,10 +28,12 @@ $('aPlay').onclick = play
 $('aShop').onclick = () => { tick(); openShop() }
 $('aStick').onclick = () => { tick(); openStickerBook() }
 $('aQuiz').onclick = () => { tick(); openHomework() }
+$('aQuran').onclick = () => { tick(); openMurojaah() }
 $('nameBtn').onclick = openRename
 $('aParent').onclick = openGrownups
 
 tick()
+refreshAyatCard()
 setInterval(tick, 30000)
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick() })
 
