@@ -87,10 +87,11 @@ describe('murojaah questions', () => {
         }
       })
       it(`which comes first, surahs ${ns.length > 3 ? 'all' : ns.join(',')}, level ${L}`, () => {
-        for (let r = 0; r < 150; r++) {
+        for (let r = 0; r < 1500; r++) {
           const q = MUROJAAH.qorder(pool, new Set(), L)
           checkChoices(q)
           expect(q.opts).toHaveLength(2)
+          for (const o of q.opts!) expect(isRepeated(o)).toBe(false)
           const [a, b] = q.opts!.map(where)
           expect(a.n).toBe(b.n)
           expect(where(q.ans).i).toBe(Math.min(a.i, b.i))

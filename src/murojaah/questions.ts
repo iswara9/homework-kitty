@@ -59,7 +59,8 @@ export function genSurah(pool: Surah[], used: Used, L: number): Question {
   }
 }
 
-/** Which comes first: two ayat of the same surah. Level 1 picks ayat far apart, level 3 can pick neighbours. */
+/** Which comes first: two ayat of the same surah. Level 1 picks ayat far apart, level 3 can pick neighbours.
+ *  Ayat that appear twice (e.g. Al-Mutaffifin 23 and 35) are skipped, or the answer would be unclear. */
 export function genOrder(pool: Surah[], used: Used, L: number): Question {
   const gap = L === 1 ? 3 : L === 2 ? 2 : 1
   const fits = pool.filter((s) => s.verses.length > gap)
@@ -68,7 +69,7 @@ export function genOrder(pool: Surah[], used: Used, L: number): Question {
   do {
     a = 1 + R(s.verses.length)
     b = 1 + R(s.verses.length)
-  } while ((Math.abs(a - b) < Math.min(gap, s.verses.length - 1) || a === b || s.verses[a - 1].ar === s.verses[b - 1].ar || used.has(`o${s.n}:${a}:${b}`)) && g++ < 80)
+  } while ((Math.abs(a - b) < Math.min(gap, s.verses.length - 1) || a === b || isRepeated(s.verses[a - 1].ar) || isRepeated(s.verses[b - 1].ar) || used.has(`o${s.n}:${a}:${b}`)) && g++ < 200)
   used.add(`o${s.n}:${a}:${b}`)
   const first = Math.min(a, b), second = Math.max(a, b)
   const opts = shuf([first, second])
