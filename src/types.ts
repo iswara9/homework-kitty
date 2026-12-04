@@ -1,4 +1,8 @@
-export type SkillId = 'math' | 'count' | 'clock' | 'sent' | 'spell' | 'miss' | 'pattern' | 'opp' | 'rhyme'
+export type HomeworkSkill = 'math' | 'count' | 'clock' | 'sent' | 'spell' | 'miss' | 'pattern' | 'opp' | 'rhyme'
+/** Juz 30 murojaah: continue the ayah, guess the surah, which comes first, surah facts. */
+export type QuranSkill = 'qnext' | 'qsurah' | 'qorder' | 'qfacts'
+export type SkillId = HomeworkSkill | QuranSkill
+export type QuizMode = 'homework' | 'murojaah'
 
 export interface Settings {
   /** Coin rounds per day; more rounds are practice only. */
@@ -7,8 +11,12 @@ export interface Settings {
   bed: number
   /** Hour the cat wakes up (24h clock). */
   wake: number
-  /** Read questions aloud automatically. */
+  /** Read questions aloud automatically (and play the ayah in murojaah). */
   voice: boolean
+  /** Juz 30 surahs (78–114) the child has memorized; murojaah only uses these. */
+  surahs: number[]
+  /** Show a rotating ayah with its meaning above the cat. */
+  ayatCard: boolean
 }
 
 export interface SkillStat {
@@ -48,6 +56,17 @@ export interface Question {
   /** Set when the question comes back from the review list. */
   review?: boolean | number
   rid?: string
+  /** Murojaah: the ayah shown with the question (Uthmani Arabic). */
+  arabic?: string
+  /** Murojaah: recitation key "SSSAAA", e.g. "112001". */
+  audio?: string
+  /** Murojaah: the choices are Arabic ayat, each with its recitation key. */
+  optArabic?: boolean
+  optAudio?: string[]
+  /** Small line under the question type, e.g. the surah name. */
+  label?: string
+  /** Murojaah: the surah the question is about. */
+  surah?: number
 }
 
 export interface ReviewItem {

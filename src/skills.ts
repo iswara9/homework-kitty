@@ -1,6 +1,6 @@
 /** Skills, levels (1–3) and stickers. */
 import { S } from './state'
-import type { SkillId, SkillStat } from './types'
+import type { HomeworkSkill, QuranSkill, SkillId, SkillStat } from './types'
 import { esc } from './util'
 
 /** Skill id -> [name, sticker name, sticker icon, sticker colour]. */
@@ -14,8 +14,15 @@ export const SK: Record<SkillId, [string, string, string, string]> = {
   pattern: ['Patterns', 'Pattern Pro', '246', '#4a90d9'],
   opp: ['Opposites', 'Opposite Expert', '↑↓', '#a0522d'],
   rhyme: ['Rhymes', 'Rhyme Star', '♪', '#b0417a'],
+  qnext: ['Continue the ayah', 'Ayah Chain', 'آ', '#2e7d5b'],
+  qsurah: ['Guess the surah', 'Surah Finder', 'س', '#3a6ea5'],
+  qorder: ['Which comes first', 'Order Keeper', '١٢', '#8a5a9e'],
+  qfacts: ['Surah facts', 'Surah Scholar', '٣٠', '#c07a2c'],
 }
 export const SKILL_IDS = Object.keys(SK) as SkillId[]
+export const HOMEWORK_SKILLS: HomeworkSkill[] = ['math', 'count', 'clock', 'sent', 'spell', 'miss', 'pattern', 'opp', 'rhyme']
+export const QURAN_SKILLS: QuranSkill[] = ['qnext', 'qsurah', 'qorder', 'qfacts']
+export const isQuranSkill = (id: SkillId): id is QuranSkill => (QURAN_SKILLS as SkillId[]).includes(id)
 
 /** [right first-try answers needed, name, colour] */
 export const TIERS: [number, string, string][] = [
@@ -64,5 +71,5 @@ const ROSETTE = (() => {
 export function sticker(id: SkillId, tier: number, sz: number): string {
   const [, , ic, col] = SK[id], on = tier > 0, t = TIERS[Math.max(0, tier - 1)]
   const fs = ic.length > 3 ? 19 : ic.length > 2 ? 24 : 30
-  return `<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" aria-hidden="true" style="${on ? '' : 'opacity:.3;filter:grayscale(1)'}"><path d="${ROSETTE}" fill="${on ? t[2] : '#c8c8c8'}"/><circle cx="50" cy="50" r="33" fill="${col}"/><circle cx="50" cy="50" r="28" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="4 5" opacity=".7"/><text x="50" y="${ic.length > 3 ? 57 : 60}" text-anchor="middle" font-family="Fredoka,system-ui,sans-serif" font-weight="700" font-size="${fs}" fill="#fff">${esc(ic)}</text></svg>`
+  return `<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" aria-hidden="true" style="${on ? '' : 'opacity:.3;filter:grayscale(1)'}"><path d="${ROSETTE}" fill="${on ? t[2] : '#c8c8c8'}"/><circle cx="50" cy="50" r="33" fill="${col}"/><circle cx="50" cy="50" r="28" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="4 5" opacity=".7"/><text x="50" y="${ic.length > 3 ? 57 : 60}" text-anchor="middle" font-family="Fredoka,'Amiri Quran',system-ui,sans-serif" font-weight="700" font-size="${fs}" fill="#fff">${esc(ic)}</text></svg>`
 }

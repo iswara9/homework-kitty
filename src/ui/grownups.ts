@@ -5,6 +5,9 @@ import { S, hourTxt, keyDate, reset, save, stageOf } from '../state'
 import type { SkillId } from '../types'
 import { $, R, esc } from '../util'
 import { grewUp, render, tick } from './scene'
+import { SURAHS } from '../murojaah/data'
+import { saveForOffline } from '../murojaah/audio'
+import { refreshAyatCard } from '../murojaah/ayatCard'
 import { X, close, openSheet, toast } from './sheet'
 
 export function openGrownups(): void {
@@ -72,6 +75,12 @@ function report(): void {
  <label class="set">Bedtime ${sel('sB', [19, 20, 21, 22], S.set.bed, hourTxt)}</label>
  <label class="set">Wake-up time ${sel('sW', [5, 6, 7, 8], S.set.wake, hourTxt)}</label>
  <label class="set">Read questions aloud <input type="checkbox" id="sV" ${S.set.voice ? 'checked' : ''}></label>
+ <h3 class="sec">Murojaah · Juz 30</h3>
+ <p class="kind">Tick the surahs ${nm} has memorized. Murojaah only asks about these. Their recitation is saved on this device for offline use.</p>
+ <div class="surahs" id="surahs">${SURAHS.map((su) => `<label class="sur"><input type="checkbox" value="${su.n}" ${S.set.surahs.includes(su.n) ? 'checked' : ''}><span><b>${su.latin}</b><i lang="ar" dir="rtl">${su.ar}</i><small>${su.n} · ${su.verses.length} ayat</small></span></label>`).join('')}</div>
+ <div class="row2"><button class="big ghost" id="surAll">Tick all</button><button class="big ghost" id="surNone">Clear all</button></div>
+ <label class="set">Show an ayah above the cat (changes every 3 minutes) <input type="checkbox" id="sA" ${S.set.ayatCard ? 'checked' : ''}></label>
+ <p class="kind">Quran text (Uthmani) and Indonesian translation (Kemenag) from The Noble Qur'an Encyclopedia, quranenc.com, via quran-json (CC-BY-SA 4.0). Recitation: Mishary Rashid Alafasy, from EveryAyah.com.</p>
  <h3 class="sec">How the cat works</h3>
  <p>${nm} grows by days well cared for: fed at least ${CFG.FEEDS_FOR_CARE_DAY} times and never sick that day. Kitten on days 1–9 (eats ½ meal), young cat on days 10–29 (1 meal), adult from day 30 (2 meals). So far: ${S.care} cared-for day${S.care === 1 ? '' : 's'}, fed ${S.feeds} time${S.feeds === 1 ? '' : 's'} today.</p>
  <p>Feed about every ${CFG.HOURS_PER_MEAL} hours. Hunger slows down while ${nm} sleeps. If the bowl stays empty for ${CFG.SICK_AFTER_EMPTY_H} hours, ${nm} gets sick until it gets medicine. Each right first-try answer pays ${CFG.COINS_PER_CORRECT} coin, in up to ${S.set.rounds} coin round${S.set.rounds > 1 ? 's' : ''} a day. Extra rounds are practice only.</p>
@@ -83,6 +92,17 @@ function report(): void {
     num('sB', (v) => (S.set.bed = v))
     num('sW', (v) => (S.set.wake = v))
     $<HTMLInputElement>('sV').onchange = (e) => { S.set.voice = (e.target as HTMLInputElement).checked; save() }
+    const boxes = () => [...document.querySelectorAll<HTMLInputElement>('#surahs input')]
+    const saveSurahs = () => {
+      const before = new Set(S.set.surahs)
+      S.set.surahs = boxes().filter((b) => b.checked).map((b) => +b.value)
+      save(); refreshAyatCard()
+      saveForOffline(S.set.surahs.filter((n) => !before.has(n)))
+    }
+    boxes().forEach((b) => (b.onchange = saveSurahs))
+    $('surAll').onclick = () => { boxes().forEach((b) => (b.checked = true)); saveSurahs() }
+    $('surNone').onclick = () => { boxes().forEach((b) => (b.checked = false)); saveSurahs() }
+    $<HTMLInputElement>('sA').onchange = (e) => { S.set.ayatCard = (e.target as HTMLInputElement).checked; save(); refreshAyatCard() }
     if (import.meta.env.DEV) bindDevTools()
     $('rst').onclick = () => {
       $('rst').textContent = 'Tap again to erase everything'
