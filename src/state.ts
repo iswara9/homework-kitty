@@ -45,6 +45,30 @@ export function save(): void {
 }
 export function reset(): void { S = fresh(); save() }
 
+/* ---------- moving progress between Safari and the Home Screen app, or another device ---------- */
+const CODE_PREFIX = 'KITTY1:'
+/** The whole game as text that can be copied and pasted. */
+export function exportCode(s: State = S): string {
+  const bytes = new TextEncoder().encode(JSON.stringify(s))
+  let bin = ''
+  bytes.forEach((b) => (bin += String.fromCharCode(b)))
+  return CODE_PREFIX + btoa(bin)
+}
+/** Read a progress code. Returns null if it isn't a valid code. */
+export function parseCode(code: string): State | null {
+  try {
+    const t = code.trim().replace(/\s+/g, '')
+    if (!t.startsWith(CODE_PREFIX)) return null
+    const bin = atob(t.slice(CODE_PREFIX.length))
+    const json = new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)))
+    const raw = JSON.parse(json)
+    if (typeof raw !== 'object' || typeof raw.name !== 'string' || typeof raw.coins !== 'number') return null
+    return parseSave(json)
+  } catch { return null }
+}
+/** Replace the game on this device with `s`. */
+export function replaceWith(s: State): void { S = s; save() }
+
 export const stageOf = (c: number): number => (c >= STAGES[2].from ? 2 : c >= STAGES[1].from ? 1 : 0)
 /** 5.5 -> "5½" */
 export const fmt = (n: number): string => (Number.isInteger(n) ? String(n) : (Math.floor(n) || '') + '½')

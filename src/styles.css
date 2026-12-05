@@ -171,3 +171,4 @@ input.nm{font:inherit;font-size:22px;width:100%;padding:12px;border-radius:14px;
 .act.quran.pick.ar2{background:#16796f;border-color:#0f5a53;box-shadow:0 4px 0 #0f5a53}
 .act.quran.pick .qt{font-size:21px;font-weight:600;align-items:center}
 .act.quran.pick .qt span{font-size:14px}
+textarea.code{font-family:ui-monospace,monospace;font-size:13px;resize:vertical}

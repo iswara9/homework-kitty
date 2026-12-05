@@ -1,7 +1,7 @@
 /** Grown-ups area: a small multiplication gate, the weekly report, settings and test buttons. */
 import { CFG } from '../config'
 import { SK, SKILL_IDS, skOf, tierOf } from '../skills'
-import { S, hourTxt, keyDate, reset, save, stageOf } from '../state'
+import { S, exportCode, hourTxt, keyDate, parseCode, replaceWith, reset, save, stageOf } from '../state'
 import type { SkillId } from '../types'
 import { $, R, esc } from '../util'
 import { grewUp, render, tick } from './scene'
@@ -86,6 +86,11 @@ function report(): void {
  <p>${nm} grows by days well cared for: fed at least ${CFG.FEEDS_FOR_CARE_DAY} times and never sick that day. Kitten on days 1–9 (eats ½ meal), young cat on days 10–29 (1 meal), adult from day 30 (2 meals). So far: ${S.care} cared-for day${S.care === 1 ? '' : 's'}, fed ${S.feeds} time${S.feeds === 1 ? '' : 's'} today.</p>
  <p>Feed about every ${CFG.HOURS_PER_MEAL} hours. Hunger slows down while ${nm} sleeps. If the bowl stays empty for ${CFG.SICK_AFTER_EMPTY_H} hours, ${nm} gets sick until it gets medicine. Each right first-try answer pays ${CFG.COINS_PER_CORRECT} coin, in up to ${S.set.rounds} coin round${S.set.rounds > 1 ? 's' : ''} a day. Extra rounds are practice only.</p>
  ${import.meta.env.DEV ? '<h3 class="sec">Testing (only in npm run dev)</h3><button class="big ghost" id="skip">Skip ahead 4 hours</button><button class="big ghost" id="addDay">Add 1 cared-for day</button>' : ''}
+ <h3 class="sec">Move progress</h3>
+ <p class="kind">On iPad and iPhone, the Home Screen app and Safari keep separate games. To continue the same cat somewhere else: copy the progress here, then open Grown-ups there and paste it. Also works between devices.</p>
+ <button class="big ghost" id="cpy">Copy my progress</button>
+ <textarea class="nm code" id="code" rows="3" placeholder="Paste a progress code here" aria-label="Progress code"></textarea>
+ <button class="big ghost" id="paste">Load this progress</button>
  <h3 class="sec">Start over</h3>
  <button class="big ghost" id="rst">Start over with a new cat</button>`, () => {
     const num = (id: string, set: (v: number) => void) => ($<HTMLSelectElement>(id).onchange = (e) => { set(+(e.target as HTMLSelectElement).value); save(); render() })
@@ -106,6 +111,18 @@ function report(): void {
     $('surNone').onclick = () => { boxes().forEach((b) => (b.checked = false)); saveSurahs() }
     $<HTMLInputElement>('sA').onchange = (e) => { S.set.ayatCard = (e.target as HTMLInputElement).checked; save(); refreshAyatCard() }
     if (import.meta.env.DEV) bindDevTools()
+    const code = $<HTMLTextAreaElement>('code')
+    $('cpy').onclick = async () => {
+      const c = exportCode()
+      try { await navigator.clipboard.writeText(c); toast('Progress copied. Paste it in Grown-ups on the other side.') }
+      catch { code.value = c; code.select(); toast('Select the code and copy it.') }
+    }
+    $('paste').onclick = () => {
+      const s = parseCode(code.value)
+      if (!s) { toast('That is not a progress code.'); return }
+      $('paste').textContent = `Tap again to replace this cat with ${s.name} (${s.coins} coins, ${s.care} days of care)`
+      $('paste').onclick = () => { replaceWith(s); tick(); refreshAyatCard(); close(); toast(`Welcome back, ${s.name}!`) }
+    }
     $('rst').onclick = () => {
       $('rst').textContent = 'Tap again to erase everything'
       $('rst').onclick = () => { reset(); render(); close(); toast('New game started') }

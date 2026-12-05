@@ -85,3 +85,19 @@ describe('skill levels', () => {
     expect(k.lv).toBe(1)
   })
 })
+
+describe('moving progress', () => {
+  it('a copied code loads the same game, including Arabic and Quran text', async () => {
+    const { exportCode, parseCode } = await import('../src/state')
+    const s = fresh(at(9))
+    s.name = 'Kucing Ayu'; s.coins = 42; s.care = 3; s.set.surahs = [112, 113, 114]
+    s.review.push({ id: 'x', due: 0, q: { skill: 'qnext', kind: 'k', q: 'q', say: 's', ans: 'قُلۡ هُوَ ٱللَّهُ أَحَدٌ', hint: 'h' } })
+    const back = parseCode(exportCode(s))!
+    expect(back).toEqual(s)
+  })
+  it('rejects text that is not a code', async () => {
+    const { parseCode } = await import('../src/state')
+    expect(parseCode('hello')).toBeNull()
+    expect(parseCode('KITTY1:@@@')).toBeNull()
+  })
+})
