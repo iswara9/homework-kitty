@@ -14,13 +14,15 @@ export const SK: Record<SkillId, [string, string, string, string]> = {
   pattern: ['Patterns', 'Pattern Pro', '246', '#4a90d9'],
   opp: ['Opposites', 'Opposite Expert', '↑↓', '#a0522d'],
   rhyme: ['Rhymes', 'Rhyme Star', '♪', '#b0417a'],
+  arvocab: ['Arabic words', 'Kalimah Star', 'أب', '#16796f'],
+  arconv: ['Arabic talk', 'Arabic Speaker', 'سلام', '#b5532c'],
   qnext: ['Continue the ayah', 'Ayah Chain', 'آ', '#2e7d5b'],
   qsurah: ['Guess the surah', 'Surah Finder', 'س', '#3a6ea5'],
   qorder: ['Which comes first', 'Order Keeper', '١٢', '#8a5a9e'],
   qfacts: ['Surah facts', 'Surah Scholar', '٣٠', '#c07a2c'],
 }
 export const SKILL_IDS = Object.keys(SK) as SkillId[]
-export const HOMEWORK_SKILLS: HomeworkSkill[] = ['math', 'count', 'clock', 'sent', 'spell', 'miss', 'pattern', 'opp', 'rhyme']
+export const HOMEWORK_SKILLS: HomeworkSkill[] = ['math', 'count', 'clock', 'sent', 'spell', 'miss', 'pattern', 'opp', 'rhyme', 'arvocab', 'arconv']
 export const QURAN_SKILLS: QuranSkill[] = ['qnext', 'qsurah', 'qorder', 'qfacts']
 export const isQuranSkill = (id: SkillId): id is QuranSkill => (QURAN_SKILLS as SkillId[]).includes(id)
 

@@ -81,11 +81,15 @@ function showQ(): void {
   picked = []
   tries = 0
   const head = `<div class="sh-top"><h2>Question ${qi + 1} of ${Q.length}</h2><button class="spk" id="spk" aria-label="Read the question out loud">${SPEAKER}</button>${X.replace('Close', 'Stop')}</div>${dots()}<div class="kind">${mode === 'murojaah' ? 'Murojaah · ' : ''}${q.review ? 'Practice again · ' : ''}${q.kind} · level ${skOf(q.skill).lv}${paid ? '' : ' · practice round'}${q.label ? `<br>${esc(q.label)}` : ''}</div>`
+  // the play button plays a recitation (murojaah) or reads Arabic with the device's Arabic voice (Arabic lessons)
+  const play = (k: string | undefined, i: number | null, small = false) =>
+    k ? `<button class="playA${small ? ' small' : ''}" data-k="${k}" aria-label="Listen">${PLAY}</button>`
+      : `<button class="playA${small ? ' small' : ''}" data-say="${i === null ? 'q' : i}" aria-label="Listen">${PLAY}</button>`
   const ayah = q.arabic
-    ? `<div class="ayah">${q.audio ? `<button class="playA" data-k="${q.audio}" aria-label="Play the ayah">${PLAY}</button>` : ''}<p class="ar" lang="ar" dir="rtl">${q.arabic}</p></div>`
+    ? `<div class="ayah">${q.audio || q.arSpeak ? play(q.audio, null) : ''}<div class="ar-t"><p class="ar" lang="ar" dir="rtl">${q.arabic}</p>${q.arLatin ? `<p class="lat">${esc(q.arLatin)}</p>` : ''}</div></div>`
     : ''
   const options = q.optArabic
-    ? `<div class="aopts">${q.opts!.map((o, i) => `<div class="aopt"><button class="opt ar" data-i="${i}" lang="ar" dir="rtl">${o}</button><button class="playA small" data-k="${q.optAudio![i]}" aria-label="Listen to this ayah">${PLAY}</button></div>`).join('')}</div>`
+    ? `<div class="aopts">${q.opts!.map((o, i) => `<div class="aopt"><button class="opt ar" data-i="${i}" lang="ar" dir="rtl">${o}${q.optLatin ? `<small class="lat" dir="ltr">${esc(q.optLatin[i])}</small>` : ''}</button>${play(q.optAudio?.[i], i, true)}</div>`).join('')}</div>`
     : `<div class="opts">${q.opts?.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('') ?? ''}</div>`
   const body = q.spell
     ? `<div class="clue">${q.clue}</div><div class="slots" id="slots"></div><div class="tiles" id="tiles">${q.letters!.map((c, i) => `<button class="tile" data-i="${i}">${c}</button>`).join('')}</div><button class="big ghost" id="clr">Clear</button>`
@@ -93,12 +97,19 @@ function showQ(): void {
   openSheet(head + body + `<div class="fb" id="fb" aria-live="polite"></div><button class="big" id="nx" style="display:none">${qi + 1 < Q.length ? 'Next' : 'See my coins'}</button>`, () => {
     const done = () => res.length > qi
     $('spk').onclick = () => { stopAyah(); speak(q.say, true) }
-    document.querySelectorAll<HTMLButtonElement>('.playA').forEach((b) => (b.onclick = () => playAyah(b.dataset.k!, b)))
+    document.querySelectorAll<HTMLButtonElement>('.playA').forEach((b) => (b.onclick = () => {
+      if (b.dataset.k) playAyah(b.dataset.k, b)
+      else speak(b.dataset.say === 'q' ? q.arabic! : q.opts![+b.dataset.say!], true, 'ar')
+    }))
     if (q.spell) bindSpelling(q, done)
     else bindChoices(q, done)
     $('nx').onclick = () => { stopAyah(); qi++; qi < Q.length ? showQ() : finish() }
     // murojaah plays the recitation instead of reading the question with the computer voice
-    if (S.set.voice) { if (q.audio) playAyah(q.audio, document.querySelector<HTMLElement>('.ayah .playA')); else speak(q.say) }
+    if (S.set.voice) {
+      if (q.audio) playAyah(q.audio, document.querySelector<HTMLElement>('.ayah .playA'))
+      else if (q.arSpeak) speak(q.arabic!, false, 'ar')
+      else speak(q.say)
+    }
   })
 }
 
@@ -167,7 +178,7 @@ function finalize(r: Result): void {
   const quran = mode === 'murojaah'
   const msg = r === 'ok' ? pick(quran ? ['MasyaAllah, great job!', 'MasyaAllah!', 'Well done!', 'Barakallah, you got it!'] : ['Great job!', 'You got it!', 'Super!', 'Well done!'])
     : r === 'help' ? 'You got it with a hint. Well done!'
-    : q.optArabic ? 'Good try! The right ayah is shown in green. We will practice it again soon.'
+    : q.optArabic ? `Good try! The right ${q.optAudio ? 'ayah' : 'answer'} is shown in green. We will practice it again soon.`
     : `Good try! The answer is ${ans}. We will practice it again soon.`
   stopAyah()
   const fb = $('fb')

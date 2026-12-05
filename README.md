@@ -33,6 +33,15 @@ with homework. A short ayah with its meaning in Bahasa Indonesia is shown above 
 - Recitation: Mishary Rashid Alafasy, from [EveryAyah.com](https://everyayah.com). `npm run audio` downloads it into
   `public/audio` (not committed); the deploy workflow does this and caches it. Without it, the game streams from EveryAyah.
 
+## Arabic
+
+Two homework question types: **Arabic words** (71 words in 9 topics: animals, numbers, colours, family, body,
+things, food, nature, everyday words) and **Arabic talk** (greetings and their replies, "what do you say when…",
+and what phrases mean). Words are written with full harakat and an Indonesian-style Latin spelling; meanings are
+in Bahasa Indonesia with English. Phrases follow the girl/boy setting in Grown-ups. The speaker buttons use the
+device's Arabic computer voice. Edit `src/quiz/arabic.ts` to add words; tests check the harakat.
+Arabic is not part of the Cambridge Primary frameworks used for the other subjects.
+
 ## Curriculum
 
 Questions follow the Cambridge Primary curriculum frameworks for **Stage 1 and Stage 2**
@@ -69,6 +78,7 @@ Pushing to `main` runs the checks and tests, builds the site and publishes it to
 | Path | What it is |
 |---|---|
 | `src/quiz/questions.json` | Words, sentences, opposites and rhymes. Edit here to add questions. |
+| `src/quiz/arabic.ts` | Arabic words and daily phrases |
 | `src/config.ts` | Game balance: prices, coins, hunger speed, start values |
 | `src/state.ts` | The saved game, time, bedtime, hunger and growing up |
 | `src/skills.ts` | Skills, levels and stickers |

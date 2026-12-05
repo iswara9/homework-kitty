@@ -1,4 +1,4 @@
-export type HomeworkSkill = 'math' | 'count' | 'clock' | 'sent' | 'spell' | 'miss' | 'pattern' | 'opp' | 'rhyme'
+export type HomeworkSkill = 'math' | 'count' | 'clock' | 'sent' | 'spell' | 'miss' | 'pattern' | 'opp' | 'rhyme' | 'arvocab' | 'arconv'
 /** Juz 30 murojaah: continue the ayah, guess the surah, which comes first, surah facts. */
 export type QuranSkill = 'qnext' | 'qsurah' | 'qorder' | 'qfacts'
 export type SkillId = HomeworkSkill | QuranSkill
@@ -17,6 +17,8 @@ export interface Settings {
   surahs: number[]
   /** Show a rotating ayah with its meaning above the cat. */
   ayatCard: boolean
+  /** Arabic phrases use the girl's or the boy's form (e.g. آسِفَةٌ / آسِفٌ). */
+  gender: 'girl' | 'boy'
 }
 
 export interface SkillStat {
@@ -67,6 +69,10 @@ export interface Question {
   label?: string
   /** Murojaah: the surah the question is about. */
   surah?: number
+  /** Arabic lessons: Latin spelling under the Arabic, and read it with the device's Arabic voice. */
+  arLatin?: string
+  arSpeak?: boolean
+  optLatin?: string[]
 }
 
 export interface ReviewItem {

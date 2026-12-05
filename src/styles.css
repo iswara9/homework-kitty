@@ -163,3 +163,7 @@ input.nm{font:inherit;font-size:22px;width:100%;padding:12px;border-radius:14px;
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media (prefers-reduced-motion:reduce){.ayat.fade,.playA.playing{animation:none}}
 .ayat .tr sup{font-size:.65em;opacity:.7}
+.ar-t{flex:1;min-width:0}
+.lat{margin:0;font-size:15px;color:var(--soft);font-style:italic;text-align:right}
+.opt.ar{display:flex;flex-direction:column;align-items:flex-end}
+.opt.ar small.lat{font-family:Fredoka,system-ui,sans-serif;font-size:14px;line-height:1.3}

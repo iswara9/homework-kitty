@@ -16,10 +16,12 @@ import { genRhyme } from './generators/rhymes'
 import { genSentence } from './generators/sentence'
 import type { Used } from './generators/shared'
 import { genSpell } from './generators/spell'
+import { genArabicTalk, genArabicWord } from './generators/arabic'
 
 export const GENERATORS: Record<HomeworkSkill, (used: Used, level: number) => Question> = {
   math: genMath, count: genCount, clock: genClock, sent: genSentence, spell: genSpell,
   miss: genMissing, pattern: genPattern, opp: genOpposite, rhyme: genRhyme,
+  arvocab: genArabicWord, arconv: genArabicTalk,
 }
 
 export function makeQuiz(review: ReviewItem[] = S.review, t: number = now(), mode: QuizMode = 'homework'): Question[] {

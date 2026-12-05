@@ -69,12 +69,13 @@ function report(): void {
  <b>Needs practice:</b> ${weak.length ? weak.map((id) => SK[id][0]).join(', ') : ranked.length ? 'nothing stands out. Nice!' : 'not enough answers yet'}<br>
  <b>Waiting to practice again:</b> ${S.review.length} question${S.review.length === 1 ? '' : 's'}</p>
  <table class="rep"><thead><tr><th>Skill</th><th>Level</th><th>This week</th><th>All time</th><th>Stickers</th></tr></thead><tbody>${rows}</tbody></table>
- <p class="kind">Questions follow the Cambridge Primary curriculum, Stages 1 and 2 (English and Mathematics). Percentages count answers that were right on the first try. Levels go up after 4 of 5 right in a row and down after 3 of 5 wrong.</p>
+ <p class="kind">Questions follow the Cambridge Primary curriculum, Stages 1 and 2 (English and Mathematics); Arabic words and daily phrases are extra. Percentages count answers that were right on the first try. Levels go up after 4 of 5 right in a row and down after 3 of 5 wrong.</p>
  <h3 class="sec">Settings</h3>
  <label class="set">Coin rounds per day ${sel('sR', [1, 2, 3, 4, 5], S.set.rounds, (v) => v)}</label>
  <label class="set">Bedtime ${sel('sB', [19, 20, 21, 22], S.set.bed, hourTxt)}</label>
  <label class="set">Wake-up time ${sel('sW', [5, 6, 7, 8], S.set.wake, hourTxt)}</label>
  <label class="set">Read questions aloud <input type="checkbox" id="sV" ${S.set.voice ? 'checked' : ''}></label>
+ <label class="set">Arabic phrases for a <select id="sG"><option value="girl" ${S.set.gender === 'girl' ? 'selected' : ''}>girl</option><option value="boy" ${S.set.gender === 'boy' ? 'selected' : ''}>boy</option></select></label>
  <h3 class="sec">Murojaah · Juz 30</h3>
  <p class="kind">Tick the surahs ${nm} has memorized. Murojaah only asks about these. Their recitation is saved on this device for offline use.</p>
  <div class="surahs" id="surahs">${SURAHS.map((su) => `<label class="sur"><input type="checkbox" value="${su.n}" ${S.set.surahs.includes(su.n) ? 'checked' : ''}><span><b>${su.latin}</b><i lang="ar" dir="rtl">${su.ar}</i><small>${su.n} · ${su.verses.length} ayat</small></span></label>`).join('')}</div>
@@ -92,6 +93,7 @@ function report(): void {
     num('sB', (v) => (S.set.bed = v))
     num('sW', (v) => (S.set.wake = v))
     $<HTMLInputElement>('sV').onchange = (e) => { S.set.voice = (e.target as HTMLInputElement).checked; save() }
+    $<HTMLSelectElement>('sG').onchange = (e) => { S.set.gender = (e.target as HTMLSelectElement).value as 'girl' | 'boy'; save() }
     const boxes = () => [...document.querySelectorAll<HTMLInputElement>('#surahs input')]
     const saveSurahs = () => {
       const before = new Set(S.set.surahs)
