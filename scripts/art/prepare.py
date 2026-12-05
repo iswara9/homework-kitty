@@ -11,6 +11,7 @@ What it does:
 - shrinks everything to the size the game shows it and saves WebP
 - writes the Home Screen icons in public/icons
 - the full bowl uses icon-feed (bowl-full.png came on a black background)
+- stickers: trimmed to the round picture; the game adds the bronze, silver or gold edge
 """
 import sys
 from pathlib import Path
@@ -27,12 +28,13 @@ TMP = Path('/tmp/art-prepare')
 OUT.mkdir(parents=True, exist_ok=True)
 TMP.mkdir(parents=True, exist_ok=True)
 
-# cat-love.png has a person's hand in it, cut off at the edge, so it is not used (the pat mood shows cat-happy)
-SIT = ['cat-happy', 'cat-sad', 'cat-sick', 'cat-sleep', 'cat-eat', 'cat-laugh']
+SIT = ['cat-happy', 'cat-sad', 'cat-sick', 'cat-sleep', 'cat-eat', 'cat-love', 'cat-laugh']
 RUN = ['cat-run-1', 'cat-run-2', 'cat-run-3', 'cat-run-4']
 PROPS = ['bowl-empty', 'yarn', 'food-bag', 'medicine', 'coin', 'star', 'heart',
          'icon-homework', 'icon-feed', 'icon-play', 'icon-shop', 'icon-murojaah', 'icon-arabic',
          'count-apple', 'count-star', 'count-fish']
+STICKERS = ['sticker-' + n for n in ['math', 'count', 'clock', 'sentences', 'spell', 'missing', 'pattern', 'opposites', 'rhymes',
+                                     'arabic-words', 'arabic-talk', 'continue-ayah', 'guess-surah', 'which-first', 'surah-facts']]
 GROUND, CANVAS = 980, 1024  # feet sit on this line in a 1024 canvas
 
 
@@ -89,7 +91,8 @@ def main():
         if not (SRC / f'{name}.png').exists():
             print('missing', name)
             continue
-        im = transparent(name)
+        # cat-love has a large white muzzle that would be mistaken for a hole in the background
+        im = transparent(name, holes=name != 'cat-love')
         if name == 'cat-laugh':
             im = left_cat(im)
         b = bbox(im)
@@ -110,6 +113,17 @@ def main():
         im = transparent(name, holes=False)
         b = bbox(im)
         side = max(b[2] - b[0], b[3] - b[1]) + 40
+        sq = Image.new('RGBA', (side, side))
+        sq.alpha_composite(im.crop(b), ((side - (b[2] - b[0])) // 2, (side - (b[3] - b[1])) // 2))
+        save(sq, name, 256)
+    # stickers: the round picture only, trimmed (the game draws the bronze/silver/gold edge)
+    for name in STICKERS:
+        if not (SRC / f'{name}.png').exists():
+            print('missing', name)
+            continue
+        im = transparent(name, holes=False)
+        b = bbox(im)
+        side = max(b[2] - b[0], b[3] - b[1])
         sq = Image.new('RGBA', (side, side))
         sq.alpha_composite(im.crop(b), ((side - (b[2] - b[0])) // 2, (side - (b[3] - b[1])) // 2))
         save(sq, name, 256)

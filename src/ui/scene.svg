@@ -10,7 +10,7 @@
   <g class="mover" id="mover"><g id="sizer"><g class="cat" id="cat">
    <ellipse cx="200" cy="240" rx="54" ry="8" fill="#000" opacity=".13"/>
    <image class="e happy" data-art="cat-happy" x="100" y="49" width="200" height="200"/>
-   <image class="e love" data-art="cat-happy" x="100" y="49" width="200" height="200"/>
+   <image class="e love" data-art="cat-love" x="100" y="49" width="200" height="200"/>
    <image class="e sad" data-art="cat-sad" x="100" y="49" width="200" height="200"/>
    <image class="e sick" data-art="cat-sick" x="100" y="49" width="200" height="200"/>
    <image class="e sleep" data-art="cat-sleep" x="100" y="49" width="200" height="200"/>

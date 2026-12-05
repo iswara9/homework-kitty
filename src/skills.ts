@@ -2,6 +2,7 @@
 import { S } from './state'
 import type { ArabicSkill, HomeworkSkill, QuranSkill, SkillId, SkillStat } from './types'
 import { esc } from './util'
+import { art } from './art'
 
 /** Skill id -> [name, sticker name, sticker icon, sticker colour]. */
 export const SK: Record<SkillId, [string, string, string, string]> = {
@@ -72,9 +73,16 @@ const ROSETTE = (() => {
   return p + 'Z'
 })()
 
-/** Sticker picture. tier 0 = not won yet (grey). */
+/** Sticker pictures (src/assets/art/sticker-*.webp), one per skill. */
+const STICKER_ART: Record<SkillId, string> = {
+  math: 'sticker-math', count: 'sticker-count', clock: 'sticker-clock', sent: 'sticker-sentences', spell: 'sticker-spell',
+  miss: 'sticker-missing', pattern: 'sticker-pattern', opp: 'sticker-opposites', rhyme: 'sticker-rhymes',
+  arvocab: 'sticker-arabic-words', arconv: 'sticker-arabic-talk',
+  qnext: 'sticker-continue-ayah', qsurah: 'sticker-guess-surah', qorder: 'sticker-which-first', qfacts: 'sticker-surah-facts',
+}
+
+/** Sticker: the skill's picture inside a bronze, silver or gold scalloped edge. tier 0 = not won yet (grey). */
 export function sticker(id: SkillId, tier: number, sz: number): string {
-  const [, , ic, col] = SK[id], on = tier > 0, t = TIERS[Math.max(0, tier - 1)]
-  const fs = ic.length > 3 ? 19 : ic.length > 2 ? 24 : 30
-  return `<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" aria-hidden="true" style="${on ? '' : 'opacity:.3;filter:grayscale(1)'}"><path d="${ROSETTE}" fill="${on ? t[2] : '#c8c8c8'}"/><circle cx="50" cy="50" r="33" fill="${col}"/><circle cx="50" cy="50" r="28" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="4 5" opacity=".7"/><text x="50" y="${ic.length > 3 ? 57 : 60}" text-anchor="middle" font-family="Fredoka,'Amiri Quran',system-ui,sans-serif" font-weight="700" font-size="${fs}" fill="#fff">${esc(ic)}</text></svg>`
+  const on = tier > 0, t = TIERS[Math.max(0, tier - 1)]
+  return `<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" role="img" aria-label="${esc(SK[id][1])}" style="${on ? '' : 'opacity:.35;filter:grayscale(1)'}"><path d="${ROSETTE}" fill="${on ? t[2] : '#c8c8c8'}"/><image href="${art(STICKER_ART[id])}" x="11" y="11" width="78" height="78"/></svg>`
 }

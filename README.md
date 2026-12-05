@@ -63,8 +63,7 @@ Questions follow the Cambridge Primary curriculum frameworks for **Stage 1 and S
 The art was made with an image generator from the prompts in the art guide. `python3 scripts/art/prepare.py <folder>`
 turns the original PNGs into `src/assets/art/*.webp`: it removes white backgrounds, lines the cat poses up on one
 ground line, shrinks everything and writes the Home Screen icons. It needs Python with Pillow, numpy and scipy.
-Still to come: `icon-shop.png` (the Shop button keeps its drawn icon), a `cat-love.png` without a hand (the pat mood
-uses the happy cat until then), and the 15 stickers.
+Stickers are the round pictures only; the game draws the bronze, silver or gold edge around them.
 
 ## Working on the game
 
