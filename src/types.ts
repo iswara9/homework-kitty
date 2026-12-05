@@ -1,8 +1,10 @@
-export type HomeworkSkill = 'math' | 'count' | 'clock' | 'sent' | 'spell' | 'miss' | 'pattern' | 'opp' | 'rhyme' | 'arvocab' | 'arconv'
+export type HomeworkSkill = 'math' | 'count' | 'clock' | 'sent' | 'spell' | 'miss' | 'pattern' | 'opp' | 'rhyme'
+/** Arabic words and daily talk (in the Murojaah & Arabic menu). */
+export type ArabicSkill = 'arvocab' | 'arconv'
 /** Juz 30 murojaah: continue the ayah, guess the surah, which comes first, surah facts. */
 export type QuranSkill = 'qnext' | 'qsurah' | 'qorder' | 'qfacts'
-export type SkillId = HomeworkSkill | QuranSkill
-export type QuizMode = 'homework' | 'murojaah'
+export type SkillId = HomeworkSkill | ArabicSkill | QuranSkill
+export type QuizMode = 'homework' | 'murojaah' | 'arabic'
 
 export interface Settings {
   /** Coin rounds per day; more rounds are practice only. */

@@ -25,7 +25,7 @@ describe('every question type', () => {
           } else {
             expect(q.opts).toContain(q.ans)
             expect(new Set(q.opts).size).toBe(q.opts!.length)
-            expect(q.opts!.length).toBe(['opp', 'rhyme', 'arvocab', 'arconv'].includes(id) && L === 1 ? 3 : 4)
+            expect(q.opts!.length).toBe(['opp', 'rhyme'].includes(id) && L === 1 ? 3 : 4)
           }
         }
       })

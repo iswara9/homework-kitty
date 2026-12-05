@@ -67,3 +67,16 @@ describe('Arabic questions', () => {
     expect(sorry('boy')).toBe('آسِفٌ')
   })
 })
+
+describe('Arabic round', () => {
+  it('has only Arabic questions, no repeats, and is kept out of homework', async () => {
+    const { makeArabic, makeQuiz, questionKey } = await import('../src/quiz')
+    for (let r = 0; r < 100; r++) {
+      const qs = makeArabic([], Date.now())
+      expect(qs).toHaveLength(10)
+      for (const q of qs) expect(['arvocab', 'arconv']).toContain(q.skill)
+      expect(new Set(qs.map(questionKey)).size).toBe(10)
+      for (const q of makeQuiz([], Date.now(), 'homework')) expect(['arvocab', 'arconv']).not.toContain(q.skill)
+    }
+  })
+})

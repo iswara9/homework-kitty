@@ -1,8 +1,8 @@
 /** Builds a round of questions: missed questions that are due again, plus new ones at each skill's level. */
 import { CFG } from '../config'
-import { QURAN_SKILLS, isQuranSkill, skOf } from '../skills'
+import { ARABIC_SKILLS, QURAN_SKILLS, isArabicSkill, isHomeworkSkill, isQuranSkill, skOf } from '../skills'
 import { S } from '../state'
-import type { HomeworkSkill, Question, QuizMode, ReviewItem } from '../types'
+import type { ArabicSkill, HomeworkSkill, Question, QuizMode, ReviewItem } from '../types'
 import { memorized } from '../murojaah/data'
 import { MUROJAAH } from '../murojaah/questions'
 import { now, shuf } from '../util'
@@ -21,13 +21,17 @@ import { genArabicTalk, genArabicWord } from './generators/arabic'
 export const GENERATORS: Record<HomeworkSkill, (used: Used, level: number) => Question> = {
   math: genMath, count: genCount, clock: genClock, sent: genSentence, spell: genSpell,
   miss: genMissing, pattern: genPattern, opp: genOpposite, rhyme: genRhyme,
+}
+
+export const ARABIC: Record<ArabicSkill, (used: Used, level: number) => Question> = {
   arvocab: genArabicWord, arconv: genArabicTalk,
 }
 
 export function makeQuiz(review: ReviewItem[] = S.review, t: number = now(), mode: QuizMode = 'homework'): Question[] {
   if (mode === 'murojaah') return makeMurojaah(review, t)
+  if (mode === 'arabic') return makeArabic(review, t)
   const used: Used = new Set()
-  const due = review.filter((x) => x.due <= t && !isQuranSkill(x.q.skill)).slice(0, CFG.MAX_REVIEW_PER_ROUND)
+  const due = review.filter((x) => x.due <= t && isHomeworkSkill(x.q.skill)).slice(0, CFG.MAX_REVIEW_PER_ROUND)
   const back = due.map((x) => {
     const q: Question = { ...x.q, review: true, rid: x.id }
     if (q.opts) q.opts = shuf(q.opts)
@@ -65,6 +69,23 @@ export function makeMurojaah(review: ReviewItem[] = S.review, t: number = now(),
   for (let i = 0; out.length < CFG.QUESTIONS && i < CFG.QUESTIONS * 6; i++) {
     const id = order[i % order.length]
     const q = MUROJAAH[id](pool, used, skOf(id).lv)
+    if (seen.has(questionKey(q))) continue
+    seen.add(questionKey(q))
+    out.push(q)
+  }
+  return shuf(out)
+}
+
+/** An Arabic round: missed Arabic questions that are due again, then words and daily talk in turn. */
+export function makeArabic(review: ReviewItem[] = S.review, t: number = now()): Question[] {
+  const back = review.filter((x) => x.due <= t && isArabicSkill(x.q.skill)).slice(0, CFG.MAX_REVIEW_PER_ROUND)
+    .map((x): Question => ({ ...x.q, review: true, rid: x.id, opts: x.q.opts && x.q.opts.slice() }))
+  const used = new Set<string>()
+  const out = [...back]
+  const seen = new Set(out.map(questionKey))
+  for (let i = 0; out.length < CFG.QUESTIONS && i < CFG.QUESTIONS * 6; i++) {
+    const id = ARABIC_SKILLS[i % 2]
+    const q = ARABIC[id](used, skOf(id).lv)
     if (seen.has(questionKey(q))) continue
     seen.add(questionKey(q))
     out.push(q)

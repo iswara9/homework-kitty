@@ -6,7 +6,7 @@ to earn coins, then buy food and medicine. The cat grows from kitten to adult ov
 days of good care.
 
 Built to support learning without encouraging long play sessions:
-- Up to 2 coin rounds a day by default (grown-ups can change this); extra rounds are practice only.
+- Up to 2 coin rounds a day by default (shared by homework, murojaah and Arabic) (grown-ups can change this); extra rounds are practice only.
 - The cat sleeps at bedtime (8 pm to 6 am by default) and homework closes.
 - Each skill has 3 levels that adapt to how the child is doing.
 - Wrong answers get a hint and a second try, and come back for practice 2 days later.
@@ -21,7 +21,7 @@ After the first visit it works offline. Progress is saved on each device.
 
 ## Murojaah (Juz 30)
 
-The green **Murojaah** button reviews Juz 30 (An-Naba to An-Nas) with four question types: continue the ayah,
+The green **Murojaah & Arabic** button opens a menu. **Murojaah** reviews Juz 30 (An-Naba to An-Nas) with four question types: continue the ayah,
 guess the surah, which comes first, and surah facts (number of ayat, meaning of the name). A grown-up ticks the
 memorized surahs in **Grown-ups → Murojaah**; only those are asked. Murojaah shares the daily coin rounds and bedtime
 with homework. A short ayah with its meaning in Bahasa Indonesia is shown above the cat and changes every 3 minutes.
@@ -35,7 +35,7 @@ with homework. A short ayah with its meaning in Bahasa Indonesia is shown above 
 
 ## Arabic
 
-Two homework question types: **Arabic words** (71 words in 9 topics: animals, numbers, colours, family, body,
+In the green **Murojaah & Arabic** menu, with its own 10-question rounds: **Arabic words** (71 words in 9 topics: animals, numbers, colours, family, body,
 things, food, nature, everyday words) and **Arabic talk** (greetings and their replies, "what do you say when…",
 and what phrases mean). Words are written with full harakat and an Indonesian-style Latin spelling; meanings are
 in Bahasa Indonesia with English. Phrases follow the girl/boy setting in Grown-ups. The speaker buttons use the

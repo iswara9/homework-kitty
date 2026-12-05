@@ -6,7 +6,7 @@ import '@fontsource/fredoka/latin-700.css'
 import '@fontsource/amiri-quran/arabic-400.css'
 import './styles.css'
 import { registerSW } from 'virtual:pwa-register'
-import { openHomework, openMurojaah } from './quiz/flow'
+import { openHomework, openIslamic } from './quiz/flow'
 import { stopAyah } from './murojaah/audio'
 import { refreshAyatCard } from './murojaah/ayatCard'
 import { load } from './state'
@@ -28,7 +28,7 @@ $('aPlay').onclick = play
 $('aShop').onclick = () => { tick(); openShop() }
 $('aStick').onclick = () => { tick(); openStickerBook() }
 $('aQuiz').onclick = () => { tick(); openHomework() }
-$('aQuran').onclick = () => { tick(); openMurojaah() }
+$('aQuran').onclick = () => { tick(); openIslamic() }
 $('nameBtn').onclick = openRename
 $('aParent').onclick = openGrownups
 

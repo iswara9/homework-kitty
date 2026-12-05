@@ -167,3 +167,7 @@ input.nm{font:inherit;font-size:22px;width:100%;padding:12px;border-radius:14px;
 .lat{margin:0;font-size:15px;color:var(--soft);font-style:italic;text-align:right}
 .opt.ar{display:flex;flex-direction:column;align-items:flex-end}
 .opt.ar small.lat{font-family:Fredoka,system-ui,sans-serif;font-size:14px;line-height:1.3}
+.act.quran.pick{min-height:84px;font-size:21px}
+.act.quran.pick.ar2{background:#16796f;border-color:#0f5a53;box-shadow:0 4px 0 #0f5a53}
+.act.quran.pick .qt{font-size:21px;font-weight:600;align-items:center}
+.act.quran.pick .qt span{font-size:14px}

@@ -1,6 +1,6 @@
 /** Skills, levels (1–3) and stickers. */
 import { S } from './state'
-import type { HomeworkSkill, QuranSkill, SkillId, SkillStat } from './types'
+import type { ArabicSkill, HomeworkSkill, QuranSkill, SkillId, SkillStat } from './types'
 import { esc } from './util'
 
 /** Skill id -> [name, sticker name, sticker icon, sticker colour]. */
@@ -22,7 +22,10 @@ export const SK: Record<SkillId, [string, string, string, string]> = {
   qfacts: ['Surah facts', 'Surah Scholar', '٣٠', '#c07a2c'],
 }
 export const SKILL_IDS = Object.keys(SK) as SkillId[]
-export const HOMEWORK_SKILLS: HomeworkSkill[] = ['math', 'count', 'clock', 'sent', 'spell', 'miss', 'pattern', 'opp', 'rhyme', 'arvocab', 'arconv']
+export const HOMEWORK_SKILLS: HomeworkSkill[] = ['math', 'count', 'clock', 'sent', 'spell', 'miss', 'pattern', 'opp', 'rhyme']
+export const ARABIC_SKILLS: ArabicSkill[] = ['arvocab', 'arconv']
+export const isArabicSkill = (id: SkillId): id is ArabicSkill => (ARABIC_SKILLS as SkillId[]).includes(id)
+export const isHomeworkSkill = (id: SkillId): id is HomeworkSkill => (HOMEWORK_SKILLS as SkillId[]).includes(id)
 export const QURAN_SKILLS: QuranSkill[] = ['qnext', 'qsurah', 'qorder', 'qfacts']
 export const isQuranSkill = (id: SkillId): id is QuranSkill => (QURAN_SKILLS as SkillId[]).includes(id)
 
