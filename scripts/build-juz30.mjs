@@ -9,9 +9,8 @@ import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const src = JSON.parse(readFileSync(require.resolve('quran-json/dist/quran_id.json'), 'utf8'))
 
-// The source translation carries footnote numbers glued to words, e.g. "(Tidak!892)". The footnotes
-// themselves are not included, so remove the numbers. Only digits stuck to a letter or punctuation are removed.
-const dropFootnoteMarks = (t) => t.replace(/(?<=[^\s\d])\d+/g, '')
+// QuranEnc's terms allow re-publishing only without modification, so the translation is kept exactly as
+// published, including its footnote numbers (e.g. "(Tidak!892)"); the game shows those numbers small.
 
 const surahs = src
   .filter((s) => s.id >= 78)
@@ -20,7 +19,7 @@ const surahs = src
     ar: s.name,
     latin: s.transliteration,
     meaning: s.translation,
-    verses: s.verses.map((v) => ({ ar: v.text, id: dropFootnoteMarks(v.translation) })),
+    verses: s.verses.map((v) => ({ ar: v.text, id: v.translation })),
   }))
 
 const out = {

@@ -10,6 +10,9 @@ const PLAY = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
 let currentKey = ''
 let timer: number | undefined
 
+/** The translation is shown exactly as published; its footnote numbers (e.g. "Tidak!892") are shown small. */
+const withFootnoteMarks = (t: string) => esc(t).replace(/(?<=[^\s\d])(\d+)/g, '<sup>$1</sup>')
+
 /** Short enough to show in full on a phone (an ayah is never cut off). */
 const fits = (ar: string, id: string) => ar.length <= 110 && id.length <= 150
 
@@ -29,7 +32,7 @@ function show(): void {
   currentKey = a.key
   el.hidden = false
   el.innerHTML = `<button class="playA small" data-k="${a.key}" aria-label="Listen to this ayah">${PLAY}</button>
- <div class="ayat-t"><p class="ar" lang="ar" dir="rtl">${a.ar}</p><p class="tr" lang="id">“${esc(a.id)}”</p><span class="ref">${esc(a.ref)}</span></div>`
+ <div class="ayat-t"><p class="ar" lang="ar" dir="rtl">${a.ar}</p><p class="tr" lang="id">“${withFootnoteMarks(a.id)}”</p><span class="ref">${esc(a.ref)} · Terjemah Kemenag, QuranEnc.com</span></div>`
   const b = el.querySelector<HTMLElement>('.playA')!
   b.onclick = () => playAyah(a.key, b)
   el.classList.remove('fade')

@@ -28,14 +28,13 @@ describe('Juz 30 text', () => {
     for (const s of SURAHS) expect(s.verses.length).toBe(AYAT[s.n])
     expect(SURAHS.reduce((n, s) => n + s.verses.length, 0)).toBe(564)
   })
-  it('matches the source exactly (Arabic unchanged, translation only without footnote numbers)', () => {
+  it('matches the source exactly, Arabic and translation unchanged', () => {
     for (const s of SURAHS) {
       const src = source.find((x: { id: number }) => x.id === s.n)
       expect(s.ar).toBe(src.name)
       s.verses.forEach((v, i) => {
         expect(v.ar).toBe(src.verses[i].text)
-        expect(v.id).toBe(src.verses[i].translation.replace(/(?<=[^\s\d])\d+/g, ''))
-        expect(v.id).not.toMatch(/\d/)
+        expect(v.id).toBe(src.verses[i].translation)
       })
     }
   })

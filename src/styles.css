@@ -162,3 +162,4 @@ input.nm{font:inherit;font-size:22px;width:100%;padding:12px;border-radius:14px;
 .sur:has(input:checked){border-color:#2e7d5b;background:light-dark(#e6f4ec,#1f3a2e)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media (prefers-reduced-motion:reduce){.ayat.fade,.playA.playing{animation:none}}
+.ayat .tr sup{font-size:.65em;opacity:.7}
