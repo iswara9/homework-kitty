@@ -1,6 +1,6 @@
-/** A short ayah with its meaning in Bahasa Indonesia, shown above the cat. Changes every 3 minutes.
+/** A short ayah with its meaning in Bahasa Indonesia, shown above the cat.
+ *  How often it changes is set in Grown-ups (3 minutes by default).
  *  Uses the memorized surahs when a grown-up has chosen some, otherwise all of Juz 30. */
-import { AYAT_CARD_MS } from '../config'
 import { S } from '../state'
 import { $, esc, pick } from '../util'
 import { playAyah } from './audio'
@@ -44,5 +44,5 @@ function show(): void {
 export function refreshAyatCard(): void {
   clearInterval(timer)
   show()
-  timer = window.setInterval(() => { if (!document.hidden) show() }, AYAT_CARD_MS)
+  timer = window.setInterval(() => { if (!document.hidden) show() }, Math.max(1, S.set.ayatMinutes || 3) * 60 * 1000)
 }

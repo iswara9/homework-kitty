@@ -1,5 +1,5 @@
 /** Grown-ups area: a small multiplication gate, the weekly report, settings and test buttons. */
-import { CFG } from '../config'
+import { AYAT_MINUTE_CHOICES, CFG } from '../config'
 import { SK, SKILL_IDS, skOf, tierOf } from '../skills'
 import { S, ageDays, dayKey, exportCode, hourTxt, keyDate, parseCode, replaceWith, reset, save, stageOf } from '../state'
 import type { SkillId } from '../types'
@@ -80,7 +80,8 @@ function report(): void {
  <p class="kind">Tick the surahs ${nm} has memorized. Murojaah only asks about these. Their recitation is saved on this device for offline use.</p>
  <div class="surahs" id="surahs">${SURAHS.map((su) => `<label class="sur"><input type="checkbox" value="${su.n}" ${S.set.surahs.includes(su.n) ? 'checked' : ''}><span><b>${su.latin}</b><i lang="ar" dir="rtl">${su.ar}</i><small>${su.n} · ${su.verses.length} ayat</small></span></label>`).join('')}</div>
  <div class="row2"><button class="big ghost" id="surAll">Tick all</button><button class="big ghost" id="surNone">Clear all</button></div>
- <label class="set">Show an ayah above the cat (changes every 3 minutes) <input type="checkbox" id="sA" ${S.set.ayatCard ? 'checked' : ''}></label>
+ <label class="set">Show an ayah above the cat <input type="checkbox" id="sA" ${S.set.ayatCard ? 'checked' : ''}></label>
+ <label class="set">Change the ayah every ${sel('sM', AYAT_MINUTE_CHOICES, S.set.ayatMinutes, (v) => `${v} minute${v > 1 ? 's' : ''}`)}</label>
  <p class="kind">Quran text (Uthmani) and Indonesian translation (Kemenag) from The Noble Qur'an Encyclopedia, quranenc.com, via quran-json (CC-BY-SA 4.0). Recitation: Mishary Rashid Alafasy, from EveryAyah.com.</p>
  <h3 class="sec">How the cat works</h3>
  <p>${nm} grows with age: kitten on days 1–9 (eats ½ meal), young cat on days 10–29 (1 meal), adult from day 30 (2 meals). Today is day ${ageDays(S) + 1}; fed ${S.feeds} time${S.feeds === 1 ? '' : 's'} today.</p>
@@ -110,6 +111,7 @@ function report(): void {
     $('surAll').onclick = () => { boxes().forEach((b) => (b.checked = true)); saveSurahs() }
     $('surNone').onclick = () => { boxes().forEach((b) => (b.checked = false)); saveSurahs() }
     $<HTMLInputElement>('sA').onchange = (e) => { S.set.ayatCard = (e.target as HTMLInputElement).checked; save(); refreshAyatCard() }
+    $<HTMLSelectElement>('sM').onchange = (e) => { S.set.ayatMinutes = +(e.target as HTMLSelectElement).value; save(); refreshAyatCard() }
     if (import.meta.env.DEV) bindDevTools()
     const code = $<HTMLTextAreaElement>('code')
     $('cpy').onclick = async () => {

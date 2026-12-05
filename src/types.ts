@@ -19,6 +19,8 @@ export interface Settings {
   surahs: number[]
   /** Show a rotating ayah with its meaning above the cat. */
   ayatCard: boolean
+  /** Minutes between ayat on that card. */
+  ayatMinutes: number
   /** Arabic phrases use the girl's or the boy's form (e.g. آسِفَةٌ / آسِفٌ). */
   gender: 'girl' | 'boy'
 }
