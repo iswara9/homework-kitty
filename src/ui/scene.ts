@@ -1,9 +1,9 @@
 /** The room: drawing the cat, its moods, and everything the child can do directly to it. */
 import sceneSvg from './scene.svg?raw'
 import { beep, giggle } from '../audio'
-import { CFG, STAGES } from '../config'
+import { STAGES } from '../config'
 import { stickerCount } from '../skills'
-import { S, asleep, fmt, hourTxt, mood, rollDay, save, sim } from '../state'
+import { S, ageDays, asleep, fmt, hourTxt, mood, rollDay, save, sim } from '../state'
 import { $, R, clamp, now, pick } from '../util'
 import { isOpen, toast } from './sheet'
 
@@ -62,8 +62,7 @@ export function render(): void {
   $('stkN').textContent = String(stickerCount())
   const st = STAGES[S.stage]
   $<SVGElement>('sizer').setAttribute('transform', `translate(200 286) scale(${st.size}) translate(-200 -286)`)
-  // growing counts days with 3 meals and no sickness, so show that rather than calendar days
-  $('stageT').textContent = `${st.name} · ${S.care} day${S.care === 1 ? '' : 's'} of care · fed ${Math.min(S.feeds, CFG.FEEDS_FOR_CARE_DAY)} of ${CFG.FEEDS_FOR_CARE_DAY} today`
+  $('stageT').textContent = `${st.name} · day ${ageDays(S) + 1}`
   const night = asleep()
   const m = eating || (react && !S.sick && joy && !night) ? 'eat' : mood()
   $<SVGElement>('scene').setAttribute('class', 'mood-' + m)
@@ -126,7 +125,6 @@ export function feed(): void {
   if (S.full > 75) { toast(S.name + ' is full right now. Come back later!'); return }
   S.food -= por; S.feeds++; S.full = 100; S.empty = 0; S.happy = clamp(S.happy + 8, 0, 100)
   save()
-  if (S.feeds === CFG.FEEDS_FOR_CARE_DAY && !S.sickToday) setTimeout(() => say(`That’s ${CFG.FEEDS_FOR_CARE_DAY} meals today! I’m growing, thank you!`, 3200), 2300)
   eating = true
   $<SVGElement>('kibble').style.display = ''
   render(); beep(true)

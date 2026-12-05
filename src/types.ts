@@ -98,8 +98,10 @@ export interface State {
   empty: number
   /** Last time the game updated (ms). */
   last: number
-  /** Days well cared for. */
+  /** No longer used (growth used to count days well cared for); kept so old saves still load. */
   care: number
+  /** The day the cat was born (date key like "2026-12-1"). Its age and growth come from this. */
+  born: string
   /** Today's date key, e.g. "2026-12-1". */
   day: string
   feeds: number

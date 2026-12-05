@@ -17,7 +17,7 @@ export const keyDate = (k: string): Date => {
 export function fresh(t: number = now()): State {
   return {
     name: 'Mochi', coins: CFG.START_COINS, food: CFG.START_FOOD, full: 80, happy: 80, sick: false, empty: 0,
-    last: t, care: 0, day: dayKey(t), feeds: 0, sickToday: false, stage: 0, rounds: 0,
+    last: t, care: 0, born: dayKey(t), day: dayKey(t), feeds: 0, sickToday: false, stage: 0, rounds: 0,
     set: { ...DEFAULT_SETTINGS }, sk: {}, log: {}, review: [],
   }
 }
@@ -26,13 +26,29 @@ export function fresh(t: number = now()): State {
 export function parseSave(raw: string | null): State {
   let s = fresh()
   if (raw) {
-    try { s = Object.assign(fresh(), JSON.parse(raw)) } catch { /* broken save: start fresh */ }
+    try {
+      const saved = JSON.parse(raw)
+      s = Object.assign(fresh(), saved)
+      if (!saved.born) s.born = guessBirthday(s)
+    } catch { /* broken save: start fresh */ }
   }
   s.set = { ...DEFAULT_SETTINGS, ...(s.set || {}) }
   s.sk = s.sk || {}
   s.log = s.log || {}
   s.review = s.review || []
   return s
+}
+
+/** Saves from before the cat had a birthday: use the earliest day we know it existed. */
+function guessBirthday(s: State): string {
+  const today = keyDate(dayKey()).getTime()
+  const days = [today - (s.care || 0) * 864e5, ...Object.keys(s.log || {}).map((k) => keyDate(k).getTime())]
+  return dayKey(Math.min(...days))
+}
+
+/** Age in whole days: 0 on the day it was born. */
+export function ageDays(s: State, t: number = now()): number {
+  return Math.max(0, Math.round((keyDate(dayKey(t)).getTime() - keyDate(s.born).getTime()) / 864e5))
 }
 
 export function load(): void {
@@ -99,16 +115,16 @@ export function sim(s: State, hours: number, start: number): void {
   }
 }
 
-/** On a new day: count yesterday as cared-for (fed 3+ times, never sick), reset daily counters.
+/** On a new day reset the daily counters. The cat grows with its age (day 10 young cat, day 30 adult).
  *  Returns the new stage if the cat grew, otherwise -1. */
 export function rollDay(s: State, t: number = now()): number {
   const k = dayKey(t)
-  if (s.day === k) return -1
-  if (s.feeds >= CFG.FEEDS_FOR_CARE_DAY && !s.sickToday) s.care++
-  s.day = k; s.feeds = 0; s.sickToday = s.sick; s.rounds = 0
-  const cut = t - 21 * 864e5
-  for (const d in s.log) if (keyDate(d).getTime() < cut) delete s.log[d]
-  const st = stageOf(s.care)
+  if (s.day !== k) {
+    s.day = k; s.feeds = 0; s.sickToday = s.sick; s.rounds = 0
+    const cut = t - 21 * 864e5
+    for (const d in s.log) if (keyDate(d).getTime() < cut) delete s.log[d]
+  }
+  const st = stageOf(ageDays(s, t))
   if (st > s.stage) { s.stage = st; return st }
   return -1
 }

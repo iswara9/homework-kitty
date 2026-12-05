@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_SETTINGS } from '../src/config'
 import { updateLevel } from '../src/skills'
-import { asleepAt, dayKey, fresh, parseSave, rollDay, sim } from '../src/state'
+import { ageDays, asleepAt, dayKey, fresh, parseSave, rollDay, sim } from '../src/state'
 
 const at = (h: number, day = 1) => new Date(2026, 11, day, h, 0, 0).getTime()
 
@@ -56,19 +56,26 @@ describe('bedtime and hunger', () => {
 })
 
 describe('new day', () => {
-  it('counts a cared-for day, resets coin rounds, and grows the cat on day 10', () => {
+  it('resets coin rounds and meals on a new day', () => {
     const s = fresh(at(9))
-    s.care = 8; s.feeds = 3; s.rounds = 3
-    const grew = rollDay(s, at(9, 2))
-    expect(s.care).toBe(9)
-    expect(s.rounds).toBe(0)
-    expect(grew).toBe(1)
-  })
-  it('does not count a day with too few meals', () => {
-    const s = fresh(at(9))
-    s.feeds = 2
+    s.feeds = 3; s.rounds = 2
     rollDay(s, at(9, 2))
-    expect(s.care).toBe(0)
+    expect(s.rounds).toBe(0)
+    expect(s.feeds).toBe(0)
+  })
+  it('the cat grows with age: young cat on day 10, adult on day 30, however often it was fed', () => {
+    const s = fresh(at(9, 1))
+    s.born = dayKey(at(9, 1))
+    expect(rollDay(s, at(9, 9))).toBe(-1) // day 9
+    expect(ageDays(s, at(9, 9))).toBe(8)
+    expect(rollDay(s, at(9, 10))).toBe(1) // day 10
+    expect(rollDay(s, at(9, 29))).toBe(-1) // day 29
+    expect(rollDay(s, at(9, 30))).toBe(2) // day 30
+  })
+  it('gives old saves a birthday from the earliest day the cat was seen', () => {
+    const s = parseSave(JSON.stringify({ name: 'Old', coins: 1, care: 0, log: { [dayKey(Date.now() - 3 * 864e5)]: { rounds: 1, a: {} } } }))
+    expect(ageDays(s)).toBe(3)
+    expect(parseSave(JSON.stringify({ name: 'Old', coins: 1, care: 2 })).born).toBe(dayKey(Date.now() - 2 * 864e5))
   })
 })
 

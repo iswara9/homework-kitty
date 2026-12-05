@@ -1,7 +1,7 @@
 /** Grown-ups area: a small multiplication gate, the weekly report, settings and test buttons. */
 import { CFG } from '../config'
 import { SK, SKILL_IDS, skOf, tierOf } from '../skills'
-import { S, exportCode, hourTxt, keyDate, parseCode, replaceWith, reset, save, stageOf } from '../state'
+import { S, ageDays, dayKey, exportCode, hourTxt, keyDate, parseCode, replaceWith, reset, save, stageOf } from '../state'
 import type { SkillId } from '../types'
 import { $, R, esc } from '../util'
 import { grewUp, render, tick } from './scene'
@@ -83,9 +83,9 @@ function report(): void {
  <label class="set">Show an ayah above the cat (changes every 3 minutes) <input type="checkbox" id="sA" ${S.set.ayatCard ? 'checked' : ''}></label>
  <p class="kind">Quran text (Uthmani) and Indonesian translation (Kemenag) from The Noble Qur'an Encyclopedia, quranenc.com, via quran-json (CC-BY-SA 4.0). Recitation: Mishary Rashid Alafasy, from EveryAyah.com.</p>
  <h3 class="sec">How the cat works</h3>
- <p>${nm} grows by days well cared for: fed at least ${CFG.FEEDS_FOR_CARE_DAY} times and never sick that day. Kitten on days 1–9 (eats ½ meal), young cat on days 10–29 (1 meal), adult from day 30 (2 meals). So far: ${S.care} cared-for day${S.care === 1 ? '' : 's'}, fed ${S.feeds} time${S.feeds === 1 ? '' : 's'} today.</p>
+ <p>${nm} grows with age: kitten on days 1–9 (eats ½ meal), young cat on days 10–29 (1 meal), adult from day 30 (2 meals). Today is day ${ageDays(S) + 1}; fed ${S.feeds} time${S.feeds === 1 ? '' : 's'} today.</p>
  <p>Feed about every ${CFG.HOURS_PER_MEAL} hours. Hunger slows down while ${nm} sleeps. If the bowl stays empty for ${CFG.SICK_AFTER_EMPTY_H} hours, ${nm} gets sick until it gets medicine. Each right first-try answer pays ${CFG.COINS_PER_CORRECT} coin, in up to ${S.set.rounds} coin round${S.set.rounds > 1 ? 's' : ''} a day. Extra rounds are practice only.</p>
- ${import.meta.env.DEV ? '<h3 class="sec">Testing (only in npm run dev)</h3><button class="big ghost" id="skip">Skip ahead 4 hours</button><button class="big ghost" id="addDay">Add 1 cared-for day</button>' : ''}
+ ${import.meta.env.DEV ? '<h3 class="sec">Testing (only in npm run dev)</h3><button class="big ghost" id="skip">Skip ahead 4 hours</button><button class="big ghost" id="addDay">Make the cat 1 day older</button>' : ''}
  <h3 class="sec">Move progress</h3>
  <p class="kind">On iPad and iPhone, the Home Screen app and Safari keep separate games. To continue the same cat somewhere else: copy the progress here, then open Grown-ups there and paste it. Also works between devices.</p>
  <button class="big ghost" id="cpy">Copy my progress</button>
@@ -120,7 +120,7 @@ function report(): void {
     $('paste').onclick = () => {
       const s = parseCode(code.value)
       if (!s) { toast('That is not a progress code.'); return }
-      $('paste').textContent = `Tap again to replace this cat with ${s.name} (${s.coins} coins, ${s.care} days of care)`
+      $('paste').textContent = `Tap again to replace this cat with ${s.name} (${s.coins} coins, day ${ageDays(s) + 1})`
       $('paste').onclick = () => { replaceWith(s); tick(); refreshAyatCard(); close(); toast(`Welcome back, ${s.name}!`) }
     }
     $('rst').onclick = () => {
@@ -133,10 +133,10 @@ function report(): void {
 /** Testing tools: shown only when running `npm run dev` (import.meta.env.DEV), never in the published game. */
 function bindDevTools(): void {
     $('addDay').onclick = () => {
-      S.care++
-      const st = stageOf(S.care)
+      S.born = dayKey(keyDate(S.born).getTime() - 864e5)
+      const st = stageOf(ageDays(S))
       save(); close()
-      if (st > S.stage) { S.stage = st; save(); grewUp(st) } else toast('Now day ' + (S.care + 1))
+      if (st > S.stage) { S.stage = st; save(); grewUp(st) } else toast('Now day ' + (ageDays(S) + 1))
     }
     $('skip').onclick = () => { S.last -= 4 * 36e5; tick(); toast('Skipped 4 hours') }
 }
