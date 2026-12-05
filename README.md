@@ -58,6 +58,14 @@ Questions follow the Cambridge Primary curriculum frameworks for **Stage 1 and S
 | Sentences | word meaning | adds grammar | more grammar: plurals, -s/-ed/-ing, is/are | 1Rv.01, 1Rg.05, 1Ww.04, 2Wg.07, 2Wg.09 |
 | Opposites | 3 choices | 4 choices | 4 choices | vocabulary and word meaning (1Rv.01, 2Rv.01) |
 
+## Pictures
+
+The art was made with an image generator from the prompts in the art guide. `python3 scripts/art/prepare.py <folder>`
+turns the original PNGs into `src/assets/art/*.webp`: it removes white backgrounds, lines the cat poses up on one
+ground line, shrinks everything and writes the Home Screen icons. It needs Python with Pillow, numpy and scipy.
+Still to come: `icon-shop.png` (the Shop button keeps its drawn icon), a `cat-love.png` without a hand (the pat mood
+uses the happy cat until then), and the 15 stickers.
+
 ## Working on the game
 
 Needs [Node.js](https://nodejs.org) 22 or newer.
@@ -84,7 +92,8 @@ Pushing to `main` runs the checks and tests, builds the site and publishes it to
 | `src/skills.ts` | Skills, levels and stickers |
 | `src/quiz/generators/` | One file per question type (math, clock, counting…) |
 | `src/quiz/flow.ts` | A homework round: hints, second tries, results |
-| `src/ui/scene.svg` | The room and the cat drawing |
+| `src/ui/scene.svg` | Where the room, cat, bowl and yarn pictures sit |
+| `src/assets/art/` | The pictures (WebP), made from the original PNGs by `scripts/art/prepare.py` |
 | `src/ui/scene.ts` | The cat's moods, feeding, playing, patting and tickling |
 | `src/ui/` | Shop, sticker book, grown-ups area, rename |
 | `src/murojaah/` | Juz 30 data, recitation, murojaah questions, the ayah card |

@@ -34,7 +34,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,woff2,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,png,webp,woff2,webmanifest}'],
         cleanupOutdatedCaches: true,
         // take over straight away, so an update never waits for every tab to close
         skipWaiting: true,

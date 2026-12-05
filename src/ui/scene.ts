@@ -1,5 +1,6 @@
 /** The room: drawing the cat, its moods, and everything the child can do directly to it. */
 import sceneSvg from './scene.svg?raw'
+import { applyArt, art } from '../art'
 import { beep, giggle } from '../audio'
 import { STAGES } from '../config'
 import { stickerCount } from '../skills'
@@ -8,13 +9,15 @@ import { $, R, clamp, now, pick } from '../util'
 import { isOpen, toast } from './sheet'
 
 let eating = false
-let joy = false
+/** While the child pats or tickles the cat, it shows that mood. */
+let touch: 'love' | 'laugh' | null = null
 let react: string | null = null
 let reactTimer: number | undefined
 let lastLove = 0
 
 export function mountScene(): void {
   $('say').insertAdjacentHTML('beforebegin', sceneSvg)
+  applyArt($('scene').parentElement!)
   initTouch()
   setTimeout(maybeRun, 12000)
 }
@@ -38,20 +41,13 @@ export function say(t: string, ms = 2200): void {
   render()
 }
 
-/** The window follows the device's clock: sunrise, day, sunset, night. */
+/** The room picture follows the device's clock: sunrise, day, sunset, night. */
+const ROOMS = { sunrise: 'room-sunrise', day: 'room-day', sunset: 'room-sunset', night: 'room-night' }
+let roomNow = ''
 function skyNow(): void {
   const h = new Date().getHours()
-  const P =
-    h >= 5 && h < 7 ? { sky: '#ffc8a2', orb: '#ffb347', cy: 96, stars: false, shade: 0.06 }
-    : h >= 7 && h < 17 ? { sky: '#9fdcf5', orb: '#ffd166', cy: 62, stars: false, shade: 0 }
-    : h >= 17 && h < 19 ? { sky: '#ff9f80', orb: '#ff7b47', cy: 98, stars: false, shade: 0.08 }
-    : { sky: '#1d2a5a', orb: '#f4f1de', cy: 62, stars: true, shade: 0.2 }
-  $<SVGElement>('winSky').style.fill = P.sky
-  const o = $<SVGElement>('sunMoon')
-  o.style.fill = P.orb
-  o.setAttribute('cy', String(P.cy))
-  $<SVGElement>('stars').style.display = P.stars ? '' : 'none'
-  $<SVGElement>('nightShade').setAttribute('opacity', String(P.shade))
+  const room = h >= 5 && h < 7 ? ROOMS.sunrise : h >= 7 && h < 17 ? ROOMS.day : h >= 17 && h < 19 ? ROOMS.sunset : ROOMS.night
+  if (room !== roomNow) { roomNow = room; $<SVGImageElement>('roomImg').setAttribute('href', art(room)) }
 }
 
 export function render(): void {
@@ -61,10 +57,10 @@ export function render(): void {
   $('food').textContent = fmt(S.food)
   $('stkN').textContent = String(stickerCount())
   const st = STAGES[S.stage]
-  $<SVGElement>('sizer').setAttribute('transform', `translate(200 286) scale(${st.size}) translate(-200 -286)`)
+  $<SVGElement>('sizer').setAttribute('transform', `translate(200 240) scale(${st.size}) translate(-200 -240)`)
   $('stageT').textContent = `${st.name} · day ${ageDays(S) + 1}`
   const night = asleep()
-  const m = eating || (react && !S.sick && joy && !night) ? 'eat' : mood()
+  const m = eating ? 'eat' : react && touch && !S.sick && !night ? touch : mood()
   $<SVGElement>('scene').setAttribute('class', 'mood-' + m)
 
   const bar = (b: string, t: string, v: number, txt: string) => {
@@ -100,11 +96,14 @@ export function render(): void {
 
 /** Floating heart above the cat. */
 export function fx(): void {
-  const x = 170 + Math.random() * 60
-  const el = document.createElementNS('http://www.w3.org/2000/svg', 'g')
-  el.innerHTML = `<path d="M${x} 110s-14-9-14-19a7 7 0 0 1 14-3 7 7 0 0 1 14 3c0 10-14 19-14 19z" fill="#ff7b93"/>`
+  const x = 172 + Math.random() * 56
+  const el = document.createElementNS('http://www.w3.org/2000/svg', 'image')
+  el.setAttribute('href', art('heart'))
+  // just above the cat's head, which is lower for a small kitten
+  const y = Math.round(240 - 190 * STAGES[S.stage].size)
+  el.setAttribute('x', String(x - 12)); el.setAttribute('y', String(y)); el.setAttribute('width', '24'); el.setAttribute('height', '24')
   el.setAttribute('class', 'pop')
-  el.style.transformOrigin = x + 'px 100px'
+  el.style.transformOrigin = `${x}px ${y + 12}px`
   $('fx').appendChild(el)
   setTimeout(() => el.remove(), 1200)
 }
@@ -126,9 +125,9 @@ export function feed(): void {
   S.food -= por; S.feeds++; S.full = 100; S.empty = 0; S.happy = clamp(S.happy + 8, 0, 100)
   save()
   eating = true
-  $<SVGElement>('kibble').style.display = ''
+  $<SVGElement>('kibble').style.display = ''; $<SVGElement>('bowlEmpty').style.display = 'none'
   render(); beep(true)
-  setTimeout(() => { eating = false; $<SVGElement>('kibble').style.display = 'none'; render() }, 2200)
+  setTimeout(() => { eating = false; $<SVGElement>('kibble').style.display = 'none'; $<SVGElement>('bowlEmpty').style.display = ''; render() }, 2200)
 }
 
 export function play(): void {
@@ -140,10 +139,10 @@ export function play(): void {
   if (S.full < 25) { say(S.name + ' is too hungry to play. Food first!'); return }
   S.happy = clamp(S.happy + 12, 0, 100); S.full = clamp(S.full - 5, 0, 100)
   save()
-  toy.style.display = ''; toy.classList.add('toyrun'); m.classList.add('run'); joy = true
+  toy.style.display = ''; toy.classList.add('toyrun'); m.classList.add('run')
   say(pick(['I’ll catch it!', 'Yarn! Yarn!', 'Here I come!']), 2000); beep(true)
   setTimeout(() => { say(pick(['Got it! That was fun!', 'Again! Again!', 'I love playing with you!']), 2200); fx(); fx() }, 2400)
-  setTimeout(() => { m.classList.remove('run'); toy.classList.remove('toyrun'); toy.style.display = 'none'; joy = false; render() }, 3700)
+  setTimeout(() => { m.classList.remove('run'); toy.classList.remove('toyrun'); toy.style.display = 'none'; render() }, 3700)
 }
 
 /* ---------- touching the cat: tap = pat, rub back and forth = tickle ---------- */
@@ -164,14 +163,14 @@ function anim(c: 'pat' | 'tickle'): void {
 function pat(): void {
   anim('pat'); fx()
   if (asleep() && !S.sick) { say('Purr… zzz…'); return }
-  joy = true; setTimeout(() => (joy = false), 1500)
+  touch = 'love'; setTimeout(() => (touch = null), 1500)
   say(S.sick ? 'Thank you… I still feel sick.' : pick(['Purrr… I love you!', 'Mmm, that feels nice!', 'Purr purr!', 'More pats, please!']))
   beep(true)
 }
 function tickle(): void {
   if (S.sick || asleep()) { pat(); return }
   anim('tickle'); fx(); fx(); fx()
-  joy = true; setTimeout(() => (joy = false), 1800)
+  touch = 'laugh'; setTimeout(() => (touch = null), 1800)
   say(pick(['Hehe! That tickles!', 'Hahaha! Stop it!', 'Meow-ha-ha!']))
   giggle()
 }

@@ -17,6 +17,7 @@ import { initSheets, setAfterClose } from './ui/sheet'
 import { openShop } from './ui/shop'
 import { openStickerBook } from './ui/stickers'
 import { $ } from './util'
+import { applyArt } from './art'
 import { S } from './state'
 import { X, openSheet } from './ui/sheet'
 
@@ -36,6 +37,7 @@ function hintMoveProgress(): void {
 }
 
 mountScene()
+applyArt()
 initSheets()
 setAfterClose(() => { stopAyah(); render() })
 load()

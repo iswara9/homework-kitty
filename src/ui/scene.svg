@@ -1,41 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" id="scene" class="mood-happy" aria-label="Your cat in its room">
- <rect width="400" height="210" style="fill:var(--wall)"/>
- <g style="fill:var(--wall2)"><rect x="0" y="0" width="22" height="210"/><rect x="60" y="0" width="22" height="210"/><rect x="300" y="0" width="22" height="210"/><rect x="360" y="0" width="22" height="210"/></g>
- <rect x="34" y="36" width="104" height="84" rx="10" fill="#fff"/><rect id="winSky" x="41" y="43" width="90" height="70" rx="6" style="fill:var(--sky)"/><g id="stars" fill="#fff" style="display:none"><circle cx="52" cy="54" r="1.6"/><circle cx="72" cy="66" r="1.2"/><circle cx="60" cy="96" r="1.5"/><circle cx="98" cy="54" r="1.3"/><circle cx="122" cy="98" r="1.6"/><circle cx="100" cy="90" r="1.1"/></g>
- <path d="M86 43v70M41 78h90" stroke="#fff" stroke-width="5"/>
- <circle id="sunMoon" cx="110" cy="62" r="11" style="fill:#ffd166"/>
- <rect x="0" y="206" width="400" height="94" style="fill:var(--floor)"/>
- <g style="stroke:var(--floor2)" stroke-width="3"><path d="M0 236h400M0 268h400"/><path d="M90 206v30M250 206v30M170 236v32M330 236v32M60 268v32M220 268v32"/></g>
- <ellipse cx="200" cy="272" rx="150" ry="24" style="fill:var(--rug)"/>
- <ellipse cx="200" cy="272" rx="122" ry="16" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-dasharray="6 8"/>
- <g id="bowl"><ellipse cx="332" cy="266" rx="30" ry="9" fill="#000" opacity=".15"/><path d="M302 248h60l-7 18h-46z" style="fill:var(--acc)"/><ellipse cx="332" cy="248" rx="30" ry="7" style="fill:var(--acc-d)"/><g id="kibble" style="display:none" fill="#a0522d"><circle cx="322" cy="245" r="4"/><circle cx="332" cy="243" r="4"/><circle cx="342" cy="245" r="4"/><circle cx="327" cy="248" r="4"/><circle cx="338" cy="248" r="4"/></g></g>
- <g class="mover" id="mover"><g id="sizer"><g class="cat" id="cat">
-  <ellipse cx="200" cy="286" rx="78" ry="10" fill="#000" opacity=".15"/>
-  <path class="tail" d="M252 268c40 4 52-28 40-56" fill="none" stroke="#e98a3a" stroke-width="20" stroke-linecap="round"/>
-  <ellipse cx="200" cy="232" rx="68" ry="56" fill="#f4a259"/>
-  <path d="M150 210c10 6 18 6 24 0M226 210c6 6 14 6 24 0" stroke="#e07f30" stroke-width="6" fill="none" stroke-linecap="round"/>
-  <ellipse cx="200" cy="246" rx="38" ry="38" fill="#fff1de"/>
-  <ellipse cx="170" cy="284" rx="22" ry="10" fill="#fff1de"/><ellipse cx="230" cy="284" rx="22" ry="10" fill="#fff1de"/>
-  <path d="M140 112l8-52 36 32z" fill="#f4a259"/><path d="M148 104l5-32 20 20z" fill="#ffb3b3"/>
-  <path d="M260 112l-8-52-36 32z" fill="#f4a259"/><path d="M252 104l-5-32-20 20z" fill="#ffb3b3"/>
-  <ellipse cx="200" cy="142" rx="72" ry="60" fill="#f4a259"/>
-  <path d="M188 88v14M200 86v18M212 88v14" stroke="#e07f30" stroke-width="5" stroke-linecap="round"/>
-  <ellipse cx="200" cy="164" rx="32" ry="22" fill="#fff1de"/>
-  <circle cx="160" cy="164" r="10" fill="#ff8fa3" opacity=".45"/><circle cx="240" cy="164" r="10" fill="#ff8fa3" opacity=".45"/>
-  <g class="e happy"><ellipse cx="174" cy="138" rx="10" ry="13" fill="#2b1d14"/><ellipse cx="226" cy="138" rx="10" ry="13" fill="#2b1d14"/><circle cx="178" cy="133" r="4" fill="#fff"/><circle cx="230" cy="133" r="4" fill="#fff"/></g>
-  <g class="e sad"><ellipse cx="174" cy="142" rx="9" ry="11" fill="#2b1d14"/><ellipse cx="226" cy="142" rx="9" ry="11" fill="#2b1d14"/><circle cx="177" cy="138" r="3" fill="#fff"/><circle cx="229" cy="138" r="3" fill="#fff"/><path d="M160 122l24 8M240 122l-24 8" stroke="#2b1d14" stroke-width="4" stroke-linecap="round"/><path d="M168 156q-4 10 0 14q4-4 0-14z" fill="#7cc6f2"/></g>
-  <g class="e sick" fill="none" stroke="#2b1d14" stroke-width="4" stroke-linecap="round"><path d="M164 142q10 6 20 0M216 142q10 6 20 0"/><circle cx="160" cy="164" r="10" fill="#a8d672" stroke="none" opacity=".6"/><circle cx="240" cy="164" r="10" fill="#a8d672" stroke="none" opacity=".6"/><path d="M188 186l26 0" stroke="#fff" stroke-width="7"/><path d="M212 182l20-4" stroke="#e76f51" stroke-width="5"/></g>
-  <g class="e eat" fill="none" stroke="#2b1d14" stroke-width="4" stroke-linecap="round"><path d="M164 140q10-10 20 0M216 140q10-10 20 0"/></g>
-  <g class="e sleep" fill="none" stroke="#2b1d14" stroke-width="4" stroke-linecap="round"><path d="M164 140q10 7 20 0M216 140q10 7 20 0"/><path d="M194 172q6 4 12 0" stroke-width="3"/></g>
-  <g class="e sleep"><g class="zz" font-family="Fredoka,system-ui,sans-serif" font-weight="700" fill="#7b6cf6"><text x="258" y="98" font-size="20">z</text><text x="274" y="78" font-size="26">z</text><text x="294" y="54" font-size="32">Z</text></g></g>
-  <path d="M194 156h12l-6 7z" fill="#ff7b93"/>
-  <g fill="none" stroke="#2b1d14" stroke-width="3" stroke-linecap="round">
-   <path class="e happy" d="M190 168q5 7 10 0q5 7 10 0"/><path class="e eat" d="M190 168q10 12 20 0"/>
-   <path class="e sad" d="M190 176q10-9 20 0"/><path class="e sick" d="M192 174h16"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 300" id="scene" class="mood-happy" aria-label="Your cat in its room">
+ <!-- the room picture changes with the time of day (see skyNow in scene.ts) -->
+ <image id="roomImg" data-art="room-day" width="450" height="300" preserveAspectRatio="xMidYMid slice"/>
+ <!-- everything below uses a 400-wide stage centred in the room; the cat's feet stand on y = 240 -->
+ <g transform="translate(25 0)">
+  <g id="bowl">
+   <image id="bowlEmpty" data-art="bowl-empty" x="300" y="214" width="54" height="54"/>
+   <image id="kibble" data-art="icon-feed" x="300" y="214" width="54" height="54" style="display:none"/>
   </g>
-  <g stroke="#8a5a3a" stroke-width="2" stroke-linecap="round" opacity=".6"><path d="M168 166l-36-4M168 172l-34 6M232 166l36-4M232 172l34 6"/></g>
- </g></g></g>
- <g id="toy" style="display:none" class=""><g class="ballpos"><g class="ballspin"><circle r="13" fill="#7b6cf6"/><path d="M-10-5q10 7 20 0M-12 3q12 7 24 0M-3-12q-5 12 3 24" stroke="#fff" stroke-opacity=".65" stroke-width="2" fill="none"/></g></g></g>
- <rect id="nightShade" width="400" height="300" fill="#1a1440" opacity="0" pointer-events="none"/>
- <g id="fx"></g>
+  <g class="mover" id="mover"><g id="sizer"><g class="cat" id="cat">
+   <ellipse cx="200" cy="240" rx="54" ry="8" fill="#000" opacity=".13"/>
+   <image class="e happy" data-art="cat-happy" x="100" y="49" width="200" height="200"/>
+   <image class="e love" data-art="cat-happy" x="100" y="49" width="200" height="200"/>
+   <image class="e sad" data-art="cat-sad" x="100" y="49" width="200" height="200"/>
+   <image class="e sick" data-art="cat-sick" x="100" y="49" width="200" height="200"/>
+   <image class="e sleep" data-art="cat-sleep" x="100" y="49" width="200" height="200"/>
+   <image class="e eat" data-art="cat-eat" x="100" y="49" width="200" height="200"/>
+   <image class="e laugh" data-art="cat-laugh" x="100" y="49" width="200" height="200"/>
+   <g class="e sleep"><g class="zz" font-family="Fredoka,system-ui,sans-serif" font-weight="700" fill="#7b6cf6"><text x="262" y="118" font-size="18">z</text><text x="278" y="98" font-size="24">z</text><text x="298" y="74" font-size="30">Z</text></g></g>
+   <!-- running frames face right; flipped here so the cat faces the way the run animation moves it -->
+   <g class="runf" transform="translate(400 0) scale(-1 1)">
+    <image class="rf rf1" data-art="cat-run-1" x="100" y="49" width="200" height="200"/>
+    <image class="rf rf2" data-art="cat-run-2" x="100" y="49" width="200" height="200"/>
+    <image class="rf rf3" data-art="cat-run-3" x="100" y="49" width="200" height="200"/>
+    <image class="rf rf4" data-art="cat-run-4" x="100" y="49" width="200" height="200"/>
+   </g>
+  </g></g></g>
+  <g id="toy" style="display:none"><g class="ballpos"><g class="ballspin"><image data-art="yarn" x="-16" y="-16" width="32" height="32"/></g></g></g>
+  <g id="fx"></g>
+ </g>
 </svg>

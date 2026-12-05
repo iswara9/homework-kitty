@@ -11,6 +11,7 @@ import { fx } from '../ui/scene'
 import { X, openSheet } from '../ui/sheet'
 import { openShop } from '../ui/shop'
 import { makeQuiz } from './index'
+import { art } from '../art'
 
 /** ok = right first try, help = right after a hint, no = not right. */
 type Result = 'ok' | 'help' | 'no'
@@ -52,8 +53,8 @@ export function openIslamic(): void {
   }
   const n = S.set.surahs.length
   openSheet(`<div class="sh-top"><h2>Murojaah & Arabic</h2>${X}</div>
- <button class="act quran pick" id="goQ"><span class="qt">Murojaah · Juz 30<span>${n ? `${n} memorized surah${n > 1 ? 's' : ''}` : 'Ask a grown-up to set up'}</span></span></button>
- <button class="act quran pick ar2" id="goA"><span class="qt">Arabic<span>Words and daily talk</span></span></button>`, () => {
+ <button class="act quran pick" id="goQ"><img src="${art('icon-murojaah')}" alt=""><span class="qt">Murojaah · Juz 30<span>${n ? `${n} memorized surah${n > 1 ? 's' : ''}` : 'Ask a grown-up to set up'}</span></span></button>
+ <button class="act quran pick ar2" id="goA"><img src="${art('icon-arabic')}" alt=""><span class="qt">Arabic<span>Words and daily talk</span></span></button>`, () => {
     $('goQ').onclick = openMurojaah
     $('goA').onclick = openArabic
   })
