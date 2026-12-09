@@ -17,7 +17,7 @@ import sys
 import tempfile
 from pathlib import Path
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 from scipy import ndimage
 sys.path.insert(0, str(Path(__file__).parent))
 from cutout import cutout  # noqa: E402
@@ -64,8 +64,8 @@ def left_cat(im: Image.Image) -> Image.Image:
     big = [i + 1 for i, s in enumerate(sizes) if s > 5000]
     if len(big) < 2:
         return im
-    left = min(big, key=lambda i: np.where(lab == i)[1].min())
-    mask = Image.fromarray(((lab == left) * 255).astype(np.uint8)).filter(__import__('PIL.ImageFilter', fromlist=['x']).MaxFilter(5))
+    left = min(big, key=lambda i: np.nonzero(lab == i)[1].min())
+    mask = Image.fromarray(((lab == left) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))
     out = Image.new('RGBA', im.size)
     out.paste(im, (0, 0), mask)
     return out

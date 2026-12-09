@@ -2,8 +2,14 @@ import { CFG, DEFAULT_SETTINGS, SAVE_KEY, STAGES } from './config'
 import type { State } from './types'
 import { clamp, now } from './util'
 
-/** The current game. Other modules read it; only this module replaces it. */
-export let S: State
+/** The current game. Always the same object, so every module keeps a valid reference;
+ *  loading, resetting or moving progress replace its contents in place (see setState). */
+export const S: State = {} as State
+
+function setState(next: State): void {
+  for (const k of Object.keys(S)) delete (S as unknown as Record<string, unknown>)[k]
+  Object.assign(S, next)
+}
 
 export function dayKey(t: number = now()): string {
   const d = new Date(t)
@@ -54,12 +60,12 @@ export function ageDays(s: State, t: number = now()): number {
 export function load(): void {
   let raw: string | null = null
   try { raw = localStorage.getItem(SAVE_KEY) } catch { /* storage blocked */ }
-  S = parseSave(raw)
+  setState(parseSave(raw))
 }
 export function save(): void {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)) } catch { /* storage full or blocked */ }
 }
-export function reset(): void { S = fresh(); save() }
+export function reset(): void { setState(fresh()); save() }
 
 /* ---------- moving progress between Safari and the Home Screen app, or another device ---------- */
 const CODE_PREFIX = 'KITTY1:'
@@ -83,7 +89,7 @@ export function parseCode(code: string): State | null {
   } catch { return null }
 }
 /** Replace the game on this device with `s`. */
-export function replaceWith(s: State): void { S = s; save() }
+export function replaceWith(s: State): void { setState(s); save() }
 
 export const stageOf = (c: number): number => (c >= STAGES[2].from ? 2 : c >= STAGES[1].from ? 1 : 0)
 /** 5.5 -> "5½" */
