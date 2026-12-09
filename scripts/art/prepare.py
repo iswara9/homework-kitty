@@ -14,6 +14,7 @@ What it does:
 - stickers: trimmed to the round picture; the game adds the bronze, silver or gold edge
 """
 import sys
+import tempfile
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -24,9 +25,10 @@ from cutout import cutout  # noqa: E402
 SRC = Path(sys.argv[1])
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'src/assets/art'
-TMP = Path('/tmp/art-prepare')
+# a private temporary folder (not a fixed path in the shared /tmp), removed when the script ends
+_tmp = tempfile.TemporaryDirectory(prefix='art-prepare-')
+TMP = Path(_tmp.name)
 OUT.mkdir(parents=True, exist_ok=True)
-TMP.mkdir(parents=True, exist_ok=True)
 
 SIT = ['cat-happy', 'cat-sad', 'cat-sick', 'cat-sleep', 'cat-eat', 'cat-love', 'cat-laugh']
 RUN = ['cat-run-1', 'cat-run-2', 'cat-run-3', 'cat-run-4']

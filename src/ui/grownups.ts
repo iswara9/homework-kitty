@@ -105,7 +105,8 @@ function report(): void {
       const before = new Set(S.set.surahs)
       S.set.surahs = boxes().filter((b) => b.checked).map((b) => +b.value)
       save(); refreshAyatCard()
-      saveForOffline(S.set.surahs.filter((n) => !before.has(n)))
+      // runs in the background; it handles its own errors (offline, storage full)
+      void saveForOffline(S.set.surahs.filter((n) => !before.has(n)))
     }
     boxes().forEach((b) => (b.onchange = saveSurahs))
     $('surAll').onclick = () => { boxes().forEach((b) => (b.checked = true)); saveSurahs() }
@@ -114,10 +115,11 @@ function report(): void {
     $<HTMLSelectElement>('sM').onchange = (e) => { S.set.ayatMinutes = +(e.target as HTMLSelectElement).value; save(); refreshAyatCard() }
     if (import.meta.env.DEV) bindDevTools()
     const code = $<HTMLTextAreaElement>('code')
-    $('cpy').onclick = async () => {
+    $('cpy').onclick = () => {
       const c = exportCode()
-      try { await navigator.clipboard.writeText(c); toast('Progress copied. Paste it in Grown-ups on the other side.') }
-      catch { code.value = c; code.select(); toast('Select the code and copy it.') }
+      navigator.clipboard.writeText(c)
+        .then(() => toast('Progress copied. Paste it in Grown-ups on the other side.'))
+        .catch(() => { code.value = c; code.select(); toast('Select the code and copy it.') })
     }
     $('paste').onclick = () => {
       const s = parseCode(code.value)
