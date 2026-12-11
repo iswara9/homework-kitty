@@ -42,6 +42,16 @@ in Bahasa Indonesia with English. Phrases follow the girl/boy setting in Grown-u
 device's Arabic computer voice. Edit `src/quiz/arabic.ts` to add words; tests check the harakat.
 Arabic is not part of the Cambridge Primary frameworks used for the other subjects.
 
+## Answer by speaking
+
+In **Finish the sentence** and **Arabic talk**, a microphone button lets the child say the answer instead of tapping it.
+
+- The speech is compared with every choice (Arabic without harakat). If one choice is at least **75% alike** and clearly the closest, it counts as tapping that choice. If the speech is at least 50% like the right answer, the child hears "So close! Say it again". After 3 unclear tries the microphone goes away and the child taps.
+- It uses the browser's speech recognition, which sends the voice to Apple (Safari) or Google (Chrome) and **needs the internet**. Offline, after a network error, or when the microphone is blocked, the questions are tap-only.
+- The microphone only starts on a tap and stops after 8 seconds. The game does not record or keep audio or text. What was heard is shown as plain text only.
+- Grown-ups can turn it off and test the microphone in English and Arabic. On iPad, Dictation must be on (Settings → General → Keyboard → Enable Dictation).
+- Code: `src/voice/match.ts` (comparison, tested in `tests/voice.test.ts`) and `src/voice/listen.ts` (microphone).
+
 ## Curriculum
 
 Questions follow the Cambridge Primary curriculum frameworks for **Stage 1 and Stage 2**

@@ -1,5 +1,5 @@
-import { CFG, DEFAULT_SETTINGS, SAVE_KEY, STAGES } from './config'
-import type { State } from './types'
+import { AYAT_MINUTE_CHOICES, CFG, DEFAULT_SETTINGS, SAVE_KEY, STAGES } from './config'
+import type { Settings, State } from './types'
 import { clamp, now } from './util'
 
 /** The current game. Always the same object, so every module keeps a valid reference;
@@ -38,11 +38,32 @@ export function parseSave(raw: string | null): State {
       if (!saved.born) s.born = guessBirthday(s)
     } catch { /* broken save: start fresh */ }
   }
-  s.set = { ...DEFAULT_SETTINGS, ...(s.set || {}) }
+  s.set = cleanSettings(s.set)
+  if (typeof s.name !== 'string') s.name = fresh().name
   s.sk = s.sk || {}
   s.log = s.log || {}
   s.review = s.review || []
   return s
+}
+
+/** Settings can come from a pasted progress code, so check every value and fall back to the default. */
+export function cleanSettings(raw: unknown): Settings {
+  const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
+  const D = DEFAULT_SETTINGS
+  const int = (v: unknown, lo: number, hi: number, d: number) => (Number.isInteger(v) && (v as number) >= lo && (v as number) <= hi ? (v as number) : d)
+  const bool = (v: unknown, d: boolean) => (typeof v === 'boolean' ? v : d)
+  const surahs = Array.isArray(r.surahs) ? r.surahs.filter((n): n is number => Number.isInteger(n) && n >= 78 && n <= 114) : D.surahs
+  return {
+    rounds: int(r.rounds, 1, 5, D.rounds),
+    bed: int(r.bed, 0, 23, D.bed),
+    wake: int(r.wake, 0, 23, D.wake),
+    voice: bool(r.voice, D.voice),
+    surahs: [...new Set(surahs)],
+    ayatCard: bool(r.ayatCard, D.ayatCard),
+    ayatMinutes: AYAT_MINUTE_CHOICES.includes(r.ayatMinutes as number) ? (r.ayatMinutes as number) : D.ayatMinutes,
+    gender: r.gender === 'boy' ? 'boy' : 'girl',
+    voiceAnswers: bool(r.voiceAnswers, D.voiceAnswers),
+  }
 }
 
 /** Saves from before the cat had a birthday: use the earliest day we know it existed. */

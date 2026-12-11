@@ -23,6 +23,8 @@ export interface Settings {
   ayatMinutes: number
   /** Arabic phrases use the girl's or the boy's form (e.g. آسِفَةٌ / آسِفٌ). */
   gender: 'girl' | 'boy'
+  /** Show a microphone on some questions so the child can say the answer (needs internet). */
+  voiceAnswers: boolean
 }
 
 export interface SkillStat {

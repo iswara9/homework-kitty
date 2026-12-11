@@ -21,7 +21,7 @@ export const CFG = {
 /** Where the save lives in the browser. Never change this, or players lose their cat. */
 export const SAVE_KEY = 'homework-kitty-v1'
 
-export const DEFAULT_SETTINGS: Settings = { rounds: 2, bed: 20, wake: 6, voice: true, surahs: [], ayatCard: true, ayatMinutes: 3, gender: 'girl' }
+export const DEFAULT_SETTINGS: Settings = { rounds: 2, bed: 20, wake: 6, voice: true, surahs: [], ayatCard: true, ayatMinutes: 3, gender: 'girl', voiceAnswers: true }
 
 /** Choices for how often the ayah above the cat changes (Grown-ups). */
 export const AYAT_MINUTE_CHOICES = [1, 2, 3, 5, 10, 15, 30]

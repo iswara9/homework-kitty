@@ -2,7 +2,7 @@
 import { beep } from '../audio'
 import { CFG } from '../config'
 import { SK, SKILL_IDS, TIERS, levelUps, record, skOf, sticker, tierOf } from '../skills'
-import { speak } from '../speech'
+import { hush, speak } from '../speech'
 import { S, asleep, hourTxt, save } from '../state'
 import type { Question, QuizMode, SkillId } from '../types'
 import { playAyah, stopAyah } from '../murojaah/audio'
@@ -12,6 +12,8 @@ import { X, openSheet } from '../ui/sheet'
 import { openShop } from '../ui/shop'
 import { makeQuiz } from './index'
 import { art } from '../art'
+import { decide, voiceLangOf, type VoiceLang } from '../voice/match'
+import { listen, stopListening, voiceUsable, type ListenFail } from '../voice/listen'
 
 /** ok = right first try, help = right after a hint, no = not right. */
 type Result = 'ok' | 'help' | 'no'
@@ -26,6 +28,9 @@ let mode: QuizMode = 'homework'
 let before: Record<string, number> = {}
 
 const PLAY = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 5v14l12-7z" fill="currentColor"/></svg>'
+const MIC = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8.5 21h7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'
+/** Changes whenever the question changes, so a late speech result is ignored. */
+let voiceGen = 0
 const SPEAKER = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'
 
 /** The Homework button: closed at bedtime, practice-only after the day's coin rounds. */
@@ -100,6 +105,12 @@ const dots = () =>
 
 function showQ(): void {
   const q = Q[qi]
+  voiceGen++
+  stopListening()
+  const vl = S.set.voiceAnswers ? voiceLangOf(q) : null
+  const mic = vl && voiceUsable(vl)
+    ? `<div class="microw"><button class="mic" id="mic" aria-label="Say your answer">${MIC}<span id="micT">Say it</span></button><p class="heard" id="heard" aria-live="polite"></p></div>`
+    : ''
   picked = []
   tries = 0
   const head = `<div class="sh-top"><h2>Question ${qi + 1} of ${Q.length}</h2><button class="spk" id="spk" aria-label="Read the question out loud">${SPEAKER}</button>${X.replace('Close', 'Stop')}</div>${dots()}<div class="kind">${mode === 'murojaah' ? 'Murojaah · ' : ''}${q.review ? 'Practice again · ' : ''}${q.kind} · level ${skOf(q.skill).lv}${paid ? '' : ' · practice round'}${q.label ? `<br>${esc(q.label)}` : ''}</div>`
@@ -115,7 +126,7 @@ function showQ(): void {
     : `<div class="opts">${q.opts?.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('') ?? ''}</div>`
   const body = q.spell
     ? `<div class="clue">${q.clue}</div><div class="slots" id="slots"></div><div class="tiles" id="tiles">${q.letters!.map((c, i) => `<button class="tile" data-i="${i}">${c}</button>`).join('')}</div><button class="big ghost" id="clr">Clear</button>`
-    : `${q.pic ? `<div class="pic">${q.pic}</div>` : ''}${ayah}<div class="q${q.arabic || q.optArabic ? ' small' : ''}">${q.q}</div>${q.clue ? `<div class="clue">Clue: ${q.clue}</div>` : ''}${options}`
+    : `${q.pic ? `<div class="pic">${q.pic}</div>` : ''}${ayah}<div class="q${q.arabic || q.optArabic ? ' small' : ''}">${q.q}</div>${q.clue ? `<div class="clue">Clue: ${q.clue}</div>` : ''}${options}${mic}`
   openSheet(head + body + `<div class="fb" id="fb" aria-live="polite"></div><button class="big" id="nx" style="display:none">${qi + 1 < Q.length ? 'Next' : 'See my coins'}</button>`, () => {
     const done = () => res.length > qi
     $('spk').onclick = () => { stopAyah(); speak(q.say, true) }
@@ -125,6 +136,7 @@ function showQ(): void {
     }))
     if (q.spell) bindSpelling(q, done)
     else bindChoices(q, done)
+    if (mic && vl) bindVoice(q, vl, done)
     $('nx').onclick = () => { stopAyah(); qi++; qi < Q.length ? showQ() : finish() }
     // murojaah plays the recitation instead of reading the question with the computer voice
     if (S.set.voice) {
@@ -132,7 +144,7 @@ function showQ(): void {
       else if (q.arSpeak) speak(q.arabic!, false, 'ar')
       else speak(q.say)
     }
-  })
+  }, () => { voiceGen++; stopListening() })
 }
 
 function bindChoices(q: Question, done: () => boolean): void {
@@ -146,6 +158,63 @@ function bindChoices(q: Question, done: () => boolean): void {
       finalize('no')
     }
   }))
+}
+
+const VOICE_FAIL: Record<Exclude<ListenFail, 'nospeech' | 'aborted'>, string> = {
+  offline: 'No internet right now. Tap your answer.',
+  denied: 'The microphone is not available. Tap your answer.',
+  nolang: 'This device cannot listen in this language yet. Tap your answer.',
+  unsupported: 'This device cannot listen. Tap your answer.',
+  error: 'The microphone did not work. Tap your answer.',
+}
+
+/** Say the answer instead of tapping it. A clear match taps that choice; close to right asks to say it again.
+ *  After 3 unclear tries, or any microphone problem, the microphone goes away and the child taps. */
+function bindVoice(q: Question, lang: VoiceLang, done: () => boolean): void {
+  const btn = $<HTMLButtonElement>('mic')
+  const label = $('micT')
+  const heard = $('heard')
+  const answer = q.opts!.indexOf(q.ans)
+  let misses = 0
+  const say = (cls: string, t: string) => {
+    const fb = $('fb')
+    fb.className = 'fb ' + cls
+    fb.textContent = t
+    if (S.set.voice) speak(t)
+  }
+  const idle = () => { btn.classList.remove('on'); label.textContent = 'Say it' }
+  const remove = (t: string) => { document.querySelector('.microw')?.remove(); say('hint', t) }
+  btn.onclick = () => {
+    if (done()) return
+    if (btn.classList.contains('on')) { voiceGen++; stopListening(); idle(); return }
+    hush()
+    stopAyah()
+    const gen = ++voiceGen
+    btn.classList.add('on')
+    label.textContent = 'Listening…'
+    heard.textContent = ''
+    // listen() starts the microphone right away, inside this tap
+    listen(lang).then((r) => {
+      if (gen !== voiceGen || done()) return
+      idle()
+      if (!r.ok) {
+        if (r.why === 'aborted') return
+        if (r.why === 'nospeech') { say('hint', 'I did not hear anything. Tap the microphone and speak.'); return }
+        remove(VOICE_FAIL[r.why])
+        return
+      }
+      heard.textContent = `I heard: “${r.heard[0]}”`
+      const v = decide(r.heard, q.opts!, answer, lang)
+      if (v.kind === 'pick') {
+        const b = document.querySelector<HTMLButtonElement>(`.opt[data-i="${v.index}"]`)
+        if (b && !b.disabled) b.click()
+        else say('hint', 'You tried that one already. Say another answer.')
+        return
+      }
+      if (++misses >= 3) { remove('Tap your answer this time.'); return }
+      say('hint', v.kind === 'almost' ? 'So close! Say it again, a little slower.' : 'Hmm, I did not catch that. Try again, or tap your answer.')
+    }, () => { if (gen === voiceGen) { idle(); remove(VOICE_FAIL.error) } })
+  }
 }
 
 function bindSpelling(q: Question, done: () => boolean): void {
@@ -183,6 +252,9 @@ function hintNow(q: Question): void {
 
 function finalize(r: Result): void {
   const q = Q[qi]
+  voiceGen++
+  stopListening()
+  document.querySelector('.microw .mic')?.remove()
   res.push(r)
   record(q.skill, r === 'ok')
   if (q.rid) S.review = S.review.filter((x) => x.id !== q.rid)

@@ -9,6 +9,8 @@ import { SURAHS } from '../murojaah/data'
 import { saveForOffline } from '../murojaah/audio'
 import { refreshAyatCard } from '../murojaah/ayatCard'
 import { X, close, openSheet, toast } from './sheet'
+import { listen, voiceSupported, type ListenResult } from '../voice/listen'
+import type { VoiceLang } from '../voice/match'
 
 export function openGrownups(): void {
   const a = 6 + R(4), b = 3 + R(7)
@@ -76,6 +78,12 @@ function report(): void {
  <label class="set">Wake-up time ${sel('sW', [5, 6, 7, 8], S.set.wake, hourTxt)}</label>
  <label class="set">Read questions aloud <input type="checkbox" id="sV" ${S.set.voice ? 'checked' : ''}></label>
  <label class="set">Arabic phrases for a <select id="sG"><option value="girl" ${S.set.gender === 'girl' ? 'selected' : ''}>girl</option><option value="boy" ${S.set.gender === 'boy' ? 'selected' : ''}>boy</option></select></label>
+ <h3 class="sec">Answer by speaking</h3>
+ <p class="kind">In “Finish the sentence” and “Arabic talk”, your child can tap the microphone and say the answer instead of tapping it. A clear answer (75% alike or more) counts as that choice; a close one asks to say it again. This needs the internet: the device sends the voice to Apple or Google to turn it into text. The game keeps no recordings. Without internet these questions are tap-only.</p>
+ <label class="set">Answer by speaking <input type="checkbox" id="sVA" ${S.set.voiceAnswers ? 'checked' : ''}></label>
+ ${voiceSupported()
+    ? '<div class="row2"><button class="big ghost" id="tEn">Test English</button><button class="big ghost" id="tAr">Test Arabic</button></div><p class="kind" id="tOut" aria-live="polite"></p>'
+    : '<p class="kind"><b>This browser cannot listen.</b> On iPad use Safari and turn on Dictation (Settings → General → Keyboard → Enable Dictation). On Android use Chrome.</p>'}
  <h3 class="sec">Murojaah · Juz 30</h3>
  <p class="kind">Tick the surahs ${nm} has memorized. Murojaah only asks about these. Their recitation is saved on this device for offline use.</p>
  <div class="surahs" id="surahs">${SURAHS.map((su) => `<label class="sur"><input type="checkbox" value="${su.n}" ${S.set.surahs.includes(su.n) ? 'checked' : ''}><span><b>${su.latin}</b><i lang="ar" dir="rtl">${su.ar}</i><small>${su.n} · ${su.verses.length} ayat</small></span></label>`).join('')}</div>
@@ -113,6 +121,8 @@ function report(): void {
     $('surNone').onclick = () => { boxes().forEach((b) => (b.checked = false)); saveSurahs() }
     $<HTMLInputElement>('sA').onchange = (e) => { S.set.ayatCard = (e.target as HTMLInputElement).checked; save(); refreshAyatCard() }
     $<HTMLSelectElement>('sM').onchange = (e) => { S.set.ayatMinutes = +(e.target as HTMLSelectElement).value; save(); refreshAyatCard() }
+    $<HTMLInputElement>('sVA').onchange = (e) => { S.set.voiceAnswers = (e.target as HTMLInputElement).checked; save() }
+    if (voiceSupported()) bindMicTest()
     if (import.meta.env.DEV) bindDevTools()
     const code = $<HTMLTextAreaElement>('code')
     $('cpy').onclick = () => {
@@ -132,6 +142,30 @@ function report(): void {
       $('rst').onclick = () => { reset(); render(); close(); toast('New game started') }
     }
   })
+}
+
+const MIC_TEST_FAIL: Record<Exclude<ListenResult, { ok: true }>['why'], string> = {
+  unsupported: 'This browser cannot listen.',
+  offline: 'No internet connection, or the speech service could not be reached.',
+  denied: 'The microphone is blocked. Allow the microphone for this site and turn on Dictation (iPad: Settings → General → Keyboard → Enable Dictation), then try again.',
+  nolang: 'This device cannot listen in this language. Add it under Dictation languages, then try again.',
+  nospeech: 'Nothing was heard. Tap the test again and speak clearly.',
+  aborted: 'Stopped.',
+  error: 'Something went wrong. Try again.',
+}
+
+/** Microphone test for grown-ups: shows exactly what the device heard (as plain text). */
+function bindMicTest(): void {
+  const out = $('tOut')
+  const test = (lang: VoiceLang, phrase: string) => () => {
+    out.textContent = `Listening… say “${phrase}”.`
+    listen(lang).then((r) => {
+      if (!document.body.contains(out)) return
+      out.textContent = r.ok ? `It works! Heard: “${r.heard[0]}”` : MIC_TEST_FAIL[r.why]
+    }, () => { out.textContent = MIC_TEST_FAIL.error })
+  }
+  $('tEn').onclick = test('en', 'hello kitty')
+  $('tAr').onclick = test('ar', 'السلام عليكم')
 }
 
 /** Testing tools: shown only when running `npm run dev` (import.meta.env.DEV), never in the published game. */
