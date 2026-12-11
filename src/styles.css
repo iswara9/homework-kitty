@@ -181,6 +181,7 @@ textarea.code{font-family:ui-monospace,monospace;font-size:13px;resize:vertical}
 /* answer by speaking */
 .microw{display:flex;flex-direction:column;align-items:center;margin-top:12px}
 .mic{display:flex;align-items:center;gap:8px;padding:10px 22px;border-radius:999px;background:#3d7be0;color:#fff;font:inherit;font-size:20px;font-weight:600;box-shadow:0 3px 0 #2a5bb0}
+.mic.on.wait{background:#8a8fa8;box-shadow:0 3px 0 #62667a;animation:none}
 .mic.on{background:#e0473d;box-shadow:0 3px 0 #a8302a;animation:talk .8s ease-in-out infinite}
 .heard{min-height:20px;margin:6px 0 0;font-size:15px;color:var(--soft);font-style:italic;text-align:center}
 @media (prefers-reduced-motion:reduce){.mic.on{animation:none}}

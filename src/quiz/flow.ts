@@ -182,7 +182,7 @@ function bindVoice(q: Question, lang: VoiceLang, done: () => boolean): void {
     fb.textContent = t
     if (S.set.voice) speak(t)
   }
-  const idle = () => { btn.classList.remove('on'); label.textContent = 'Say it' }
+  const idle = () => { btn.classList.remove('on', 'wait'); label.textContent = 'Say it' }
   const remove = (t: string) => { document.querySelector('.microw')?.remove(); say('hint', t) }
   btn.onclick = () => {
     if (done()) return
@@ -191,15 +191,19 @@ function bindVoice(q: Question, lang: VoiceLang, done: () => boolean): void {
     stopAyah()
     const gen = ++voiceGen
     btn.classList.add('on')
-    label.textContent = 'Listening…'
+    label.textContent = 'Wait…'
+    btn.classList.add('wait')
     heard.textContent = ''
     // listen() starts the microphone right away, inside this tap
-    listen(lang).then((r) => {
+    const ready = () => { if (gen === voiceGen && btn.classList.contains('wait')) { btn.classList.remove('wait'); label.textContent = 'Listening… speak now' } }
+    // not every browser says when the microphone is ready, so switch after a moment anyway
+    window.setTimeout(ready, 700)
+    listen(lang, ready).then((r) => {
       if (gen !== voiceGen || done()) return
       idle()
       if (!r.ok) {
         if (r.why === 'aborted') return
-        if (r.why === 'nospeech') { say('hint', 'I did not hear anything. Tap the microphone and speak.'); return }
+        if (r.why === 'nospeech') { say('hint', 'I did not hear an answer. Tap the microphone, wait for it to turn red, then say it.'); return }
         remove(VOICE_FAIL[r.why])
         return
       }
