@@ -10,7 +10,7 @@ import type { Question, SkillId } from '../types'
 export type VoiceLang = 'en' | 'ar' | 'id'
 
 /** Question types that can be answered by speaking. */
-export const VOICE_SKILLS: ReadonlySet<SkillId> = new Set<SkillId>(['sent', 'arconv', 'envocab', 'entalk'])
+export const VOICE_SKILLS: ReadonlySet<SkillId> = new Set<SkillId>(['sent', 'arconv', 'envocab', 'entalk', 'logic', 'create', 'critical'])
 
 /** Which language the child would speak for this question, or null when it can't be answered by voice. */
 export function voiceLangOf(q: Question): VoiceLang | null {

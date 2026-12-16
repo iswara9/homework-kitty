@@ -162,11 +162,12 @@ function showQ(): void {
 function bindChoices(q: Question, done: () => boolean): void {
   document.querySelectorAll<HTMLButtonElement>('.opt').forEach((b) => (b.onclick = () => {
     if (done()) return
-    if (q.opts![+b.dataset.i!] === q.ans) { b.classList.add('ok'); finalize(tries ? 'help' : 'ok') }
+    const o = q.opts![+b.dataset.i!]
+    if (o === q.ans || q.oks?.includes(o)) { b.classList.add('ok'); finalize(tries ? 'help' : 'ok') }
     else if (!tries) { tries = 1; b.classList.add('no'); b.disabled = true; hintNow(q) }
     else {
       b.classList.add('no')
-      document.querySelectorAll<HTMLButtonElement>('.opt').forEach((o) => { if (q.opts![+o.dataset.i!] === q.ans) o.classList.add('ok') })
+      document.querySelectorAll<HTMLButtonElement>('.opt').forEach((o) => { const t = q.opts![+o.dataset.i!]; if (t === q.ans || q.oks?.includes(t)) o.classList.add('ok') })
       finalize('no')
     }
   }))
@@ -286,10 +287,12 @@ function finalize(r: Result): void {
   beep(r !== 'no')
   const ans = q.spell ? q.ans.toUpperCase() : q.ans
   const quran = mode === 'murojaah'
-  const msg = r === 'ok' ? pick(quran ? ['MasyaAllah, great job!', 'MasyaAllah!', 'Well done!', 'Barakallah, you got it!'] : ['Great job!', 'You got it!', 'Super!', 'Well done!'])
+  const msg = (r === 'ok' && q.oks ? pick(['Great idea!', 'What a fun idea!', 'So creative!', 'Love that idea!']) : r === 'ok' ? pick(quran ? ['MasyaAllah, great job!', 'MasyaAllah!', 'Well done!', 'Barakallah, you got it!'] : ['Great job!', 'You got it!', 'Super!', 'Well done!'])
     : r === 'help' ? 'You got it with a hint. Well done!'
     : q.optArabic ? `Good try! The right ${q.optAudio ? 'ayah' : 'answer'} is shown in green. We will practice it again soon.`
-    : `Good try! The answer is ${ans}. We will practice it again soon.`
+    : q.oks ? 'That one is a bit silly! The good ideas are shown in green.'
+    : `Good try! The answer is ${ans}. We will practice it again soon.`)
+    + (q.note ? ' ' + q.note : '')
   stopAyah()
   const fb = $('fb')
   fb.className = 'fb ' + (r === 'no' ? 'no' : 'ok')

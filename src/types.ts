@@ -1,4 +1,6 @@
 export type HomeworkSkill = 'math' | 'count' | 'clock' | 'sent' | 'spell' | 'miss' | 'pattern' | 'opp' | 'rhyme'
+  /** thinking skills */
+  | 'logic' | 'spatial' | 'create' | 'critical'
 /** Arabic words and daily talk (in the Murojaah & languages menu). */
 export type ArabicSkill = 'arvocab' | 'arconv'
 /** English words and daily talk (in the same menu). */
@@ -85,6 +87,10 @@ export interface Question {
   /** Optional different text to read aloud with the hint. */
   hintSay?: string
   opts?: string[]
+  /** Questions where several choices are right (creativity): every one of these counts. */
+  oks?: string[]
+  /** Shown after answering: why, or more ideas. */
+  note?: string
   /** Word puzzles: the shuffled letters. */
   letters?: string[]
   spell?: boolean | number

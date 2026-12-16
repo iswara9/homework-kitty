@@ -7,8 +7,10 @@ const ID_LABEL = 'Meaning in Bahasa Indonesia'
 
 /** Up to n different choices, the right one included. */
 function choices(right: string, others: string[], n: number): string[] {
+  // "You're welcome." and "You're welcome!" are the same answer: compare without punctuation
+  const plain = (t: string) => t.toLowerCase().replace(/[^a-z0-9 ]/g, '').trim()
   const list = [right]
-  for (const o of shuf(others)) if (list.length < n && !list.includes(o)) list.push(o)
+  for (const o of shuf(others)) if (list.length < n && !list.some((x) => plain(x) === plain(o))) list.push(o)
   return shuf(list)
 }
 

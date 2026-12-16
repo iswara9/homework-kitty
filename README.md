@@ -85,6 +85,14 @@ Questions follow the Cambridge Primary curriculum frameworks for **Stage 1 and S
 | Word puzzles, missing letters | 3-letter words | 4-letter words | 5+ letters | 1Rw.05, 1Ww.05, 1Ww.06, 2Ww.08 |
 | Sentences | word meaning | adds grammar | more grammar: plurals, -s/-ed/-ing, is/are | 1Rv.01, 1Rg.05, 1Ww.04, 2Wg.07, 2Wg.09 |
 | Opposites | 3 choices | 4 choices | 4 choices | vocabulary and word meaning (1Rv.01, 2Rv.01) |
+| Logic | odd one out (plain groups), who is taller of 2, one more than, tomorrow | trickier odd one out, 3 people, between two numbers, in 2 days | facts in a different order, even numbers, yesterday | Thinking and Working Mathematically: classifying, convincing; days of the week (Gt strand) |
+| Shapes & space | first/left/right of a shape in a row of 3, half turns, mirror letters | rows of 4, quarter turns | between, counting left/right, moving a shape, anticlockwise turns | position, direction and turns (Gp strand); 2D shapes (Gg strand) |
+| Big ideas (creativity) | pick any of 2 good ideas | any of 3 good ideas | same | every sensible idea earns the coin; only the silly choice is wrong |
+| Think it through (critical thinking) | true or not true, what happens, feelings, kind choices | what is silly, why, fair and safe plans | which is NOT true, fact or opinion, if-then | general thinking skills, not tied to one objective |
+
+## Thinking skills
+
+Logic, shapes & space, big ideas and think it through are mixed into Homework rounds like the other types. Edit `src/quiz/thinking-data.ts` to add puzzles, ideas or statements; `tests/thinking.test.ts` checks that every answer can be worked out.
 
 ## Pictures
 

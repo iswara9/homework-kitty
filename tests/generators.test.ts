@@ -11,6 +11,8 @@ import type { HomeworkSkill } from '../src/types'
 const RUNS = 400
 const levels = [1, 2, 3]
 
+const THINKING: HomeworkSkill[] = ['logic', 'spatial', 'create', 'critical']
+
 describe('every question type', () => {
   for (const id of Object.keys(GENERATORS) as HomeworkSkill[]) {
     for (const L of levels) {
@@ -25,7 +27,12 @@ describe('every question type', () => {
           } else {
             expect(q.opts).toContain(q.ans)
             expect(new Set(q.opts).size).toBe(q.opts!.length)
-            expect(q.opts!.length).toBe(['opp', 'rhyme'].includes(id) && L === 1 ? 3 : 4)
+            if (THINKING.includes(id)) {
+              // true/not true has 2 choices; easy levels 3; harder levels up to 4
+              expect(q.opts!.length).toBeGreaterThanOrEqual(2)
+              expect(q.opts!.length).toBeLessThanOrEqual(L === 1 ? 3 : 4)
+            } else expect(q.opts!.length).toBe(['opp', 'rhyme'].includes(id) && L === 1 ? 3 : 4)
+            for (const ok of q.oks ?? []) expect(q.opts).toContain(ok)
           }
         }
       })
