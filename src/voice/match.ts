@@ -10,13 +10,14 @@ import type { Question, SkillId } from '../types'
 export type VoiceLang = 'en' | 'ar' | 'id'
 
 /** Question types that can be answered by speaking. */
-export const VOICE_SKILLS: ReadonlySet<SkillId> = new Set<SkillId>(['sent', 'arconv'])
+export const VOICE_SKILLS: ReadonlySet<SkillId> = new Set<SkillId>(['sent', 'arconv', 'envocab', 'entalk'])
 
 /** Which language the child would speak for this question, or null when it can't be answered by voice. */
 export function voiceLangOf(q: Question): VoiceLang | null {
   if (!q.opts?.length || q.spell || !VOICE_SKILLS.has(q.skill)) return null
   if (q.optArabic) return 'ar'
-  return q.skill === 'arconv' ? 'id' : 'en'
+  // choices in Bahasa Indonesia (Arabic talk meanings, English meanings)
+  return q.skill === 'arconv' || q.label?.includes('Bahasa Indonesia') ? 'id' : 'en'
 }
 
 /** Longest text we compare. Longer speech is cut, which keeps the comparison fast on any input. */
@@ -84,7 +85,8 @@ export function score(heard: string, option: string): number {
   for (let size = Math.max(1, n - 1); size <= n + 1; size++) {
     if (size >= words.length) break
     for (let i = 0; i + size <= words.length; i++) {
-      best = Math.max(best, similarity(words.slice(i, i + size).join(' '), option))
+      // a little less than a whole match, so "thank you so much" picks that choice over "thank you"
+      best = Math.max(best, 0.98 * similarity(words.slice(i, i + size).join(' '), option))
     }
   }
   return best

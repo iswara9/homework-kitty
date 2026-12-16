@@ -48,20 +48,22 @@ export function openHomework(): void {
   startQuiz(true)
 }
 
-/** The green "Murojaah & Arabic" button: choose Juz 30 murojaah or Arabic words and daily talk.
- *  Both share the daily coin rounds and bedtime with homework. */
+/** The green button: choose Juz 30 murojaah, Arabic or English words and daily talk.
+ *  All share the daily coin rounds and bedtime with homework. */
 export function openIslamic(): void {
   const nm = esc(S.name)
   if (asleep()) {
-    openSheet(`<div class="sh-top"><h2>Good night!</h2>${X}</div><p class="lead">${nm} is fast asleep. Murojaah and Arabic open again at ${hourTxt(S.set.wake)}.</p><button class="big" data-close>OK</button>`)
+    openSheet(`<div class="sh-top"><h2>Good night!</h2>${X}</div><p class="lead">${nm} is fast asleep. Murojaah, Arabic and English open again at ${hourTxt(S.set.wake)}.</p><button class="big" data-close>OK</button>`)
     return
   }
   const n = S.set.surahs.length
-  openSheet(`<div class="sh-top"><h2>Murojaah & Arabic</h2>${X}</div>
+  openSheet(`<div class="sh-top"><h2>Murojaah & languages</h2>${X}</div>
  <button class="act quran pick" id="goQ"><img src="${art('icon-murojaah')}" alt=""><span class="qt">Murojaah · Juz 30<span>${n ? `${n} memorized surah${n > 1 ? 's' : ''}` : 'Ask a grown-up to set up'}</span></span></button>
- <button class="act quran pick ar2" id="goA"><img src="${art('icon-arabic')}" alt=""><span class="qt">Arabic<span>Words and daily talk</span></span></button>`, () => {
+ <button class="act quran pick ar2" id="goA"><img src="${art('icon-arabic')}" alt=""><span class="qt">Arabic<span>Words and daily talk</span></span></button>
+ <button class="act quran pick en2" id="goE"><img src="${art('icon-homework')}" alt=""><span class="qt">English<span>Words and daily talk</span></span></button>`, () => {
     $('goQ').onclick = openMurojaah
     $('goA').onclick = openArabic
+    $('goE').onclick = openEnglish
   })
 }
 
@@ -73,6 +75,16 @@ export function openArabic(): void {
     return
   }
   startQuiz(true, 'arabic')
+}
+
+/** English words and daily talk. */
+export function openEnglish(): void {
+  if (S.rounds >= S.set.rounds) {
+    openSheet(`<div class="sh-top"><h2>All coins earned today!</h2>${X}</div><p class="lead">You worked hard today. New coin rounds come tomorrow.</p><p>You can still practice English for fun. There are no coins, but you can still win stickers.</p><button class="big" id="prac">English for practice</button><button class="big ghost" data-close>Not now</button>`,
+      () => ($('prac').onclick = () => startQuiz(false, 'english')))
+    return
+  }
+  startQuiz(true, 'english')
 }
 
 /** Juz 30 review of the surahs a grown-up marked as memorized. */
@@ -301,7 +313,7 @@ function finish(): void {
   const news = SKILL_IDS.filter((id) => tierOf(id) > before[id])
   const left = S.set.rounds - S.rounds, nm = esc(S.name)
   const quran = mode === 'murojaah'
-  const title = quran ? 'Murojaah' : mode === 'arabic' ? 'Arabic' : 'Homework'
+  const title = quran ? 'Murojaah' : mode === 'arabic' ? 'Arabic' : mode === 'english' ? 'English' : 'Homework'
   const newStickers = (ids: SkillId[]) => ids.map((id) => `<div>${sticker(id, tierOf(id), 92)}<span>${TIERS[tierOf(id) - 1][1]} ${SK[id][1]}</span></div>`).join('')
   openSheet(`<div class="sh-top"><h2>${title} done!</h2>${X}</div>${dots()}
  <div class="result"><div class="kind">You got ${c} of ${Q.length} right on the first try${paid ? ' and earned' : ''}</div>
@@ -310,7 +322,7 @@ function finish(): void {
  ${levelUps.length ? `<p class="lvup">Level up! ${levelUps.map((id) => `${SK[id][0]} is now level ${skOf(id).lv}`).join(' · ')}</p>` : ''}
  <p>${c === Q.length ? `${quran ? 'MasyaAllah, perfect!' : 'Perfect!'} ${nm} is so proud of you!` : `${nm} says thank you!`}</p>
  ${paid && left <= 0 ? `<p class="lead">That was your last coin round today. Great work! Time to rest your brain and play with ${nm}.</p>` : ''}</div>
- ${asleep() ? '' : left > 0 ? `<button class="big" id="again">More ${mode === 'arabic' ? title : title.toLowerCase()} (${left} coin round${left > 1 ? 's' : ''} left)</button>` : ''}
+ ${asleep() ? '' : left > 0 ? `<button class="big" id="again">More ${mode === 'arabic' || mode === 'english' ? title : title.toLowerCase()} (${left} coin round${left > 1 ? 's' : ''} left)</button>` : ''}
  <button class="big ghost" id="toShop">Go to the shop</button>${left <= 0 ? `<button class="big ghost" data-close>Back to ${nm}</button>` : ''}`, () => {
     const again = document.getElementById('again')
     if (again) again.onclick = () => startQuiz(true, mode)

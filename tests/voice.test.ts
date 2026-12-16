@@ -32,7 +32,7 @@ describe('similarity', () => {
     expect(similarity('cat', '')).toBe(0)
   })
   it('finds the choice inside a longer sentence', () => {
-    expect(score('the cat is big', 'big')).toBe(1)
+    expect(score('the cat is big', 'big')).toBeGreaterThan(0.95)
   })
 })
 

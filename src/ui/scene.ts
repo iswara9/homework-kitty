@@ -114,7 +114,7 @@ export function render(): void {
   $('playSub').textContent = night ? 'Shh… sleeping' : 'Chase the yarn'
   const left = S.set.rounds - S.rounds
   $('quizSub').textContent = night ? 'Opens at ' + hourTxt(S.set.wake) : left > 0 ? `${left} coin round${left > 1 ? 's' : ''} left` : 'Practice for fun'
-  $('quranSub').textContent = night ? 'Opens at ' + hourTxt(S.set.wake) : 'Juz 30 · Arabic words and talk'
+  $('quranSub').textContent = night ? 'Opens at ' + hourTxt(S.set.wake) : 'Juz 30 · Arabic · English'
 
   const n = S.name
   // the sickest animal first: it needs medicine before it is too late

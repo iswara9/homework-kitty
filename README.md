@@ -21,7 +21,7 @@ After the first visit it works offline. Progress is saved on each device.
 
 ## Murojaah (Juz 30)
 
-The green **Murojaah & Arabic** button opens a menu. **Murojaah** reviews Juz 30 (An-Naba to An-Nas) with four question types: continue the ayah,
+The green **Murojaah & languages** button opens a menu. **Murojaah** reviews Juz 30 (An-Naba to An-Nas) with four question types: continue the ayah,
 guess the surah, which comes first, and surah facts (number of ayat, meaning of the name). A grown-up ticks the
 memorized surahs in **Grown-ups → Murojaah**; only those are asked. Murojaah shares the daily coin rounds and bedtime
 with homework. A short ayah with its meaning in Bahasa Indonesia is shown above the cat and changes every 3 minutes (grown-ups can choose 1 to 30).
@@ -35,12 +35,18 @@ with homework. A short ayah with its meaning in Bahasa Indonesia is shown above 
 
 ## Arabic
 
-In the green **Murojaah & Arabic** menu, with its own 10-question rounds: **Arabic words** (71 words in 9 topics: animals, numbers, colours, family, body,
-things, food, nature, everyday words) and **Arabic talk** (greetings and their replies, "what do you say when…",
-and what phrases mean). Words are written with full harakat and an Indonesian-style Latin spelling; meanings are
+In the green **Murojaah & languages** menu, with its own 10-question rounds: **Arabic words** (215 items: animals 30, numbers 30,
+colours 40 (16 colour words and 24 short sentences such as "the apple is red"), family 10, body 10, things 30, food and drink 30,
+nature 15, everyday words 20) and **Arabic talk** (30 dialogues, 15 "what do you say when…" situations, and what phrases mean). Words are written with full harakat and an Indonesian-style Latin spelling; meanings are
 in Bahasa Indonesia with English. Phrases follow the girl/boy setting in Grown-ups. The speaker buttons use the
 device's Arabic computer voice. Edit `src/quiz/arabic.ts` to add words; tests check the harakat.
 Arabic is not part of the Cambridge Primary frameworks used for the other subjects.
+
+## English talk
+
+Also in the green menu, built the same way: **English words** (20 everyday words, English ↔ Bahasa Indonesia) and **English talk**
+(30 dialogues, 20 "what do you say when…" situations, and what sentences mean). Edit `src/quiz/english.ts`.
+These count toward the same daily coin rounds as homework, murojaah and Arabic, and can be answered by speaking when online.
 
 ## Pets, blankets and the 3-day rule
 

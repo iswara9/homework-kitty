@@ -1,8 +1,8 @@
 /** Builds a round of questions: missed questions that are due again, plus new ones at each skill's level. */
 import { CFG } from '../config'
-import { ARABIC_SKILLS, QURAN_SKILLS, isArabicSkill, isHomeworkSkill, isQuranSkill, skOf } from '../skills'
+import { ARABIC_SKILLS, ENGLISH_SKILLS, QURAN_SKILLS, isArabicSkill, isEnglishSkill, isHomeworkSkill, isQuranSkill, skOf } from '../skills'
 import { S } from '../state'
-import type { ArabicSkill, HomeworkSkill, Question, QuizMode, ReviewItem } from '../types'
+import type { ArabicSkill, EnglishSkill, HomeworkSkill, Question, QuizMode, ReviewItem, SkillId } from '../types'
 import { memorized } from '../murojaah/data'
 import { MUROJAAH } from '../murojaah/questions'
 import { now, shuf } from '../util'
@@ -17,6 +17,7 @@ import { genSentence } from './generators/sentence'
 import type { Used } from './generators/shared'
 import { genSpell } from './generators/spell'
 import { genArabicTalk, genArabicWord } from './generators/arabic'
+import { genEnglishTalk, genEnglishWord } from './generators/english'
 
 export const GENERATORS: Record<HomeworkSkill, (used: Used, level: number) => Question> = {
   math: genMath, count: genCount, clock: genClock, sent: genSentence, spell: genSpell,
@@ -27,9 +28,14 @@ export const ARABIC: Record<ArabicSkill, (used: Used, level: number) => Question
   arvocab: genArabicWord, arconv: genArabicTalk,
 }
 
+export const ENGLISH: Record<EnglishSkill, (used: Used, level: number) => Question> = {
+  envocab: genEnglishWord, entalk: genEnglishTalk,
+}
+
 export function makeQuiz(review: ReviewItem[] = S.review, t: number = now(), mode: QuizMode = 'homework'): Question[] {
   if (mode === 'murojaah') return makeMurojaah(review, t)
   if (mode === 'arabic') return makeArabic(review, t)
+  if (mode === 'english') return makeEnglish(review, t)
   const used: Used = new Set()
   const due = review.filter((x) => x.due <= t && isHomeworkSkill(x.q.skill)).slice(0, CFG.MAX_REVIEW_PER_ROUND)
   const back = due.map((x) => {
@@ -78,14 +84,24 @@ export function makeMurojaah(review: ReviewItem[] = S.review, t: number = now(),
 
 /** An Arabic round: missed Arabic questions that are due again, then words and daily talk in turn. */
 export function makeArabic(review: ReviewItem[] = S.review, t: number = now()): Question[] {
-  const back = review.filter((x) => x.due <= t && isArabicSkill(x.q.skill)).slice(0, CFG.MAX_REVIEW_PER_ROUND)
+  return makeLanguage(review, t, isArabicSkill, ARABIC_SKILLS, ARABIC)
+}
+
+/** An English round: missed English questions that are due again, then words and daily talk in turn. */
+export function makeEnglish(review: ReviewItem[] = S.review, t: number = now()): Question[] {
+  return makeLanguage(review, t, isEnglishSkill, ENGLISH_SKILLS, ENGLISH)
+}
+
+function makeLanguage<K extends SkillId>(review: ReviewItem[], t: number, isSkill: (id: SkillId) => boolean, skills: K[],
+  gens: Record<K, (used: Used, level: number) => Question>): Question[] {
+  const back = review.filter((x) => x.due <= t && isSkill(x.q.skill)).slice(0, CFG.MAX_REVIEW_PER_ROUND)
     .map((x): Question => ({ ...x.q, review: true, rid: x.id, opts: x.q.opts && x.q.opts.slice() }))
   const used = new Set<string>()
   const out = [...back]
   const seen = new Set(out.map(questionKey))
   for (let i = 0; out.length < CFG.QUESTIONS && i < CFG.QUESTIONS * 6; i++) {
-    const id = ARABIC_SKILLS[i % 2]
-    const q = ARABIC[id](used, skOf(id).lv)
+    const id = skills[i % skills.length]
+    const q = gens[id](used, skOf(id).lv)
     if (seen.has(questionKey(q))) continue
     seen.add(questionKey(q))
     out.push(q)

@@ -71,7 +71,7 @@ function report(): void {
  <b>Needs practice:</b> ${weak.length ? weak.map((id) => SK[id][0]).join(', ') : ranked.length ? 'nothing stands out. Nice!' : 'not enough answers yet'}<br>
  <b>Waiting to practice again:</b> ${S.review.length} question${S.review.length === 1 ? '' : 's'}</p>
  <table class="rep"><thead><tr><th>Skill</th><th>Level</th><th>This week</th><th>All time</th><th>Stickers</th></tr></thead><tbody>${rows}</tbody></table>
- <p class="kind">Questions follow the Cambridge Primary curriculum, Stages 1 and 2 (English and Mathematics); Arabic words and daily phrases are extra. Percentages count answers that were right on the first try. Levels go up after 4 of 5 right in a row and down after 3 of 5 wrong.</p>
+ <p class="kind">Questions follow the Cambridge Primary curriculum, Stages 1 and 2 (English and Mathematics); Arabic and English words and daily phrases are extra. Percentages count answers that were right on the first try. Levels go up after 4 of 5 right in a row and down after 3 of 5 wrong.</p>
  <h3 class="sec">Settings</h3>
  <label class="set">Coin rounds per day ${sel('sR', [1, 2, 3, 4, 5], S.set.rounds, (v) => v)}</label>
  <label class="set">Bedtime ${sel('sB', [19, 20, 21, 22], S.set.bed, hourTxt)}</label>
@@ -80,7 +80,7 @@ function report(): void {
  <label class="set">Pet sounds (meows and squeaks) <input type="checkbox" id="sPS" ${S.set.petSounds ? 'checked' : ''}></label>
  <label class="set">Arabic phrases for a <select id="sG"><option value="girl" ${S.set.gender === 'girl' ? 'selected' : ''}>girl</option><option value="boy" ${S.set.gender === 'boy' ? 'selected' : ''}>boy</option></select></label>
  <h3 class="sec">Answer by speaking</h3>
- <p class="kind">In “Finish the sentence” and “Arabic talk”, your child can tap the microphone and say the answer instead of tapping it. A clear answer (75% alike or more) counts as that choice; a close one asks to say it again. This needs the internet: the device sends the voice to Apple or Google to turn it into text. The game keeps no recordings. Without internet these questions are tap-only.</p>
+ <p class="kind">In “Finish the sentence”, “Arabic talk” and the English lessons, your child can tap the microphone and say the answer instead of tapping it. A clear answer (75% alike or more) counts as that choice; a close one asks to say it again. This needs the internet: the device sends the voice to Apple or Google to turn it into text. The game keeps no recordings. Without internet these questions are tap-only.</p>
  <label class="set">Answer by speaking <input type="checkbox" id="sVA" ${S.set.voiceAnswers ? 'checked' : ''}></label>
  ${voiceSupported()
     ? '<div class="row2"><button class="big ghost" id="tEn">Test English</button><button class="big ghost" id="tAr">Test Arabic</button></div><p class="kind" id="tOut" aria-live="polite"></p>'
