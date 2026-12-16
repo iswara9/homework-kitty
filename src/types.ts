@@ -165,6 +165,8 @@ export interface State {
   blankets: Partial<Record<BlanketKind, BlanketLook>>
   /** Homework types left out of the last round: they come first next round, so every type shows up. */
   hwNext: HomeworkSkill[]
+  /** What was asked today, so a question doesn't come back until tomorrow (`used`: items picked, `qs`: whole questions). */
+  seen: { day: string; used: string[]; qs: string[] }
   /** Sad news to tell the child next time the game is open (an animal died). */
   news: string[]
 }

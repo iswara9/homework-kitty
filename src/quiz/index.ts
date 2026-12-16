@@ -1,7 +1,7 @@
 /** Builds a round of questions: missed questions that are due again, plus new ones at each skill's level. */
 import { CFG } from '../config'
 import { ARABIC_SKILLS, ENGLISH_SKILLS, QURAN_SKILLS, isArabicSkill, isEnglishSkill, isHomeworkSkill, isQuranSkill, skOf } from '../skills'
-import { S } from '../state'
+import { S, dayKey } from '../state'
 import type { ArabicSkill, EnglishSkill, HomeworkSkill, Question, QuizMode, ReviewItem, SkillId } from '../types'
 import { memorized } from '../murojaah/data'
 import { MUROJAAH } from '../murojaah/questions'
@@ -39,7 +39,8 @@ export function makeQuiz(review: ReviewItem[] = S.review, t: number = now(), mod
   if (mode === 'murojaah') return makeMurojaah(review, t)
   if (mode === 'arabic') return makeArabic(review, t)
   if (mode === 'english') return makeEnglish(review, t)
-  const used: Used = new Set()
+  const mem = today(t)
+  const used = mem.used
   const due = review.filter((x) => x.due <= t && isHomeworkSkill(x.q.skill)).slice(0, CFG.MAX_REVIEW_PER_ROUND)
   const back = due.map((x) => {
     const q: Question = { ...x.q, review: true, rid: x.id }
@@ -52,16 +53,46 @@ export function makeQuiz(review: ReviewItem[] = S.review, t: number = now(), mod
   const ids = [...first, ...shuf(all.filter((id) => !first.includes(id)))]
   const out = [...back]
   const seen = new Set(out.map(questionKey))
-  for (let i = 0; out.length < CFG.QUESTIONS; i++) {
+  for (let i = 0; out.length < CFG.QUESTIONS && i < CFG.QUESTIONS * 6; i++) {
     const id = ids[i % ids.length]
-    // with more questions than skills a skill comes twice: make sure it isn't the same question
-    let q: Question, tries = 0
-    do { q = GENERATORS[id](used, skOf(id).lv) } while (seen.has(questionKey(q)) && tries++ < 20)
-    seen.add(questionKey(q))
-    out.push(q)
+    const q = fresh(() => GENERATORS[id](used, skOf(id).lv), mem.qs, seen)
+    if (q) out.push(q)
   }
+  mem.keep()
   S.hwNext = (Object.keys(GENERATORS) as HomeworkSkill[]).filter((id) => !out.some((q) => q.skill === id))
   return shuf(out)
+}
+
+/** Short fingerprint of a text (the question key can hold a whole picture). */
+function hash(t: string): string {
+  let h = 2166136261
+  for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) }
+  return (h >>> 0).toString(36)
+}
+
+/** Today's memory of asked questions; it starts empty each new day. */
+function today(t: number): { used: Used; qs: Set<string>; keep: () => void } {
+  const day = dayKey(t)
+  if (S.seen.day !== day) S.seen = { day, used: [], qs: [] }
+  const used: Used = new Set(S.seen.used)
+  const qs = new Set(S.seen.qs)
+  return { used, qs, keep: () => { S.seen = { day, used: [...used].slice(-3000), qs: [...qs].slice(-2000) } } }
+}
+const seenKey = (q: Question): string => q.skill + '|' + hash(questionKey(q))
+
+/** A new question of one type that wasn't asked today. If every question of that type was asked today, it starts fresh. */
+function fresh(make: () => Question, qs: Set<string>, round: Set<string>): Question | null {
+  let q: Question, tries = 0
+  do { q = make() } while ((qs.has(seenKey(q)) || round.has(questionKey(q))) && tries++ < 30)
+  // never the same question twice in one round (a very small pool gives a shorter round instead)
+  if (round.has(questionKey(q))) return null
+  if (qs.has(seenKey(q))) {
+    // all of this type were asked today: forget them so they can come again
+    for (const k of [...qs]) if (k.startsWith(q.skill + '|')) qs.delete(k)
+  }
+  qs.add(seenKey(q))
+  round.add(questionKey(q))
+  return q
 }
 
 /** Two questions are the same if they ask the same thing with the same picture. */
@@ -75,17 +106,16 @@ export function makeMurojaah(review: ReviewItem[] = S.review, t: number = now(),
   const back = review.filter((x) => x.due <= t && isQuranSkill(x.q.skill) && pool.some((s) => s.n === x.q.surah))
     .slice(0, CFG.MAX_REVIEW_PER_ROUND)
     .map((x): Question => ({ ...x.q, review: true, rid: x.id }))
-  const used = new Set<string>()
+  const mem = today(t)
   const out = [...back]
   const seen = new Set(out.map(questionKey))
   const order = shuf(QURAN_SKILLS)
   for (let i = 0; out.length < CFG.QUESTIONS && i < CFG.QUESTIONS * 6; i++) {
     const id = order[i % order.length]
-    const q = MUROJAAH[id](pool, used, skOf(id).lv)
-    if (seen.has(questionKey(q))) continue
-    seen.add(questionKey(q))
-    out.push(q)
+    const q = fresh(() => MUROJAAH[id](pool, mem.used, skOf(id).lv), mem.qs, seen)
+    if (q) out.push(q)
   }
+  mem.keep()
   return shuf(out)
 }
 
@@ -103,15 +133,14 @@ function makeLanguage<K extends SkillId>(review: ReviewItem[], t: number, isSkil
   gens: Record<K, (used: Used, level: number) => Question>): Question[] {
   const back = review.filter((x) => x.due <= t && isSkill(x.q.skill)).slice(0, CFG.MAX_REVIEW_PER_ROUND)
     .map((x): Question => ({ ...x.q, review: true, rid: x.id, opts: x.q.opts && x.q.opts.slice() }))
-  const used = new Set<string>()
+  const mem = today(t)
   const out = [...back]
   const seen = new Set(out.map(questionKey))
   for (let i = 0; out.length < CFG.QUESTIONS && i < CFG.QUESTIONS * 6; i++) {
     const id = skills[i % skills.length]
-    const q = gens[id](used, skOf(id).lv)
-    if (seen.has(questionKey(q))) continue
-    seen.add(questionKey(q))
-    out.push(q)
+    const q = fresh(() => gens[id](mem.used, skOf(id).lv), mem.qs, seen)
+    if (q) out.push(q)
   }
+  mem.keep()
   return shuf(out)
 }

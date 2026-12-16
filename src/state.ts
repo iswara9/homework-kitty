@@ -26,7 +26,7 @@ export function fresh(t: number = now()): State {
     name: 'Mochi', coins: CFG.START_COINS, food: CFG.START_FOOD, full: 80, happy: 80, sick: false, empty: 0,
     last: t, care: 0, born: dayKey(t), day: dayKey(t), feeds: 0, sickToday: false, stage: 0, rounds: 0,
     set: { ...DEFAULT_SETTINGS }, sk: {}, log: {}, review: [],
-    sickHours: 0, alive: true, pets: [], blankets: {}, news: [], hwNext: [],
+    sickHours: 0, alive: true, pets: [], blankets: {}, news: [], hwNext: [], seen: { day: '', used: [], qs: [] },
   }
 }
 
@@ -50,6 +50,9 @@ export function parseSave(raw: string | null): State {
   s.pets = cleanPets(s.pets)
   s.blankets = cleanBlankets(s.blankets)
   s.hwNext = Array.isArray(s.hwNext) ? s.hwNext.filter((x): x is HomeworkSkill => typeof x === 'string' && isHomeworkSkill(x as SkillId)) : []
+  const sn = (s.seen && typeof s.seen === 'object' ? s.seen : {}) as Partial<State['seen']>
+  const strs = (a: unknown, max: number) => (Array.isArray(a) ? a.filter((x): x is string => typeof x === 'string' && x.length <= 300).slice(-max) : [])
+  s.seen = { day: typeof sn.day === 'string' ? sn.day : '', used: strs(sn.used, 3000), qs: strs(sn.qs, 2000) }
   s.news = Array.isArray(s.news) ? s.news.filter((t): t is string => typeof t === 'string').slice(-5).map((t) => t.slice(0, 200)) : []
   return s
 }

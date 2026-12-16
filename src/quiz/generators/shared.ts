@@ -14,10 +14,14 @@ export function near(ans: number): string[] {
   return shuf([...s].map(String))
 }
 
-/** Pick an item not used yet this round (gives up after a few tries if the pool is small). */
+/** Pick an item not asked yet today. When every item in the pool has been asked, the pool starts fresh. */
 export function pickNew<T>(pool: readonly T[], used: Used, key: (x: T) => string): T {
-  let x: T, g = 0
-  do { x = pick(pool) } while (used.has(key(x)) && g++ < 60)
+  let fresh = pool.filter((x) => !used.has(key(x)))
+  if (!fresh.length) {
+    for (const x of pool) used.delete(key(x))
+    fresh = pool.slice()
+  }
+  const x = pick(fresh)
   used.add(key(x))
   return x
 }
