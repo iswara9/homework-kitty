@@ -1,5 +1,6 @@
 import { AYAT_MINUTE_CHOICES, CFG, OLD_BLANKET_COLOURS, DEFAULT_SETTINGS, PETS, SAVE_KEY, STAGES } from './config'
-import type { BlanketKind, BlanketLook, Needs, Pet, PetKind, Settings, State } from './types'
+import { isHomeworkSkill } from './skills'
+import type { HomeworkSkill, SkillId, BlanketKind, BlanketLook, Needs, Pet, PetKind, Settings, State } from './types'
 import { clamp, now } from './util'
 
 /** The current game. Always the same object, so every module keeps a valid reference;
@@ -25,7 +26,7 @@ export function fresh(t: number = now()): State {
     name: 'Mochi', coins: CFG.START_COINS, food: CFG.START_FOOD, full: 80, happy: 80, sick: false, empty: 0,
     last: t, care: 0, born: dayKey(t), day: dayKey(t), feeds: 0, sickToday: false, stage: 0, rounds: 0,
     set: { ...DEFAULT_SETTINGS }, sk: {}, log: {}, review: [],
-    sickHours: 0, alive: true, pets: [], blankets: {}, news: [],
+    sickHours: 0, alive: true, pets: [], blankets: {}, news: [], hwNext: [],
   }
 }
 
@@ -48,6 +49,7 @@ export function parseSave(raw: string | null): State {
   s.alive = s.alive !== false
   s.pets = cleanPets(s.pets)
   s.blankets = cleanBlankets(s.blankets)
+  s.hwNext = Array.isArray(s.hwNext) ? s.hwNext.filter((x): x is HomeworkSkill => typeof x === 'string' && isHomeworkSkill(x as SkillId)) : []
   s.news = Array.isArray(s.news) ? s.news.filter((t): t is string => typeof t === 'string').slice(-5).map((t) => t.slice(0, 200)) : []
   return s
 }

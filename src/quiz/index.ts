@@ -46,7 +46,10 @@ export function makeQuiz(review: ReviewItem[] = S.review, t: number = now(), mod
     if (q.opts) q.opts = shuf(q.opts)
     return q
   })
-  const ids = shuf((Object.keys(GENERATORS) as HomeworkSkill[]).filter((id) => !back.some((q) => q.skill === id)))
+  // types left out last round go first, so over two rounds every type shows up
+  const all = (Object.keys(GENERATORS) as HomeworkSkill[]).filter((id) => !back.some((q) => q.skill === id))
+  const first = shuf(all.filter((id) => S.hwNext.includes(id)))
+  const ids = [...first, ...shuf(all.filter((id) => !first.includes(id)))]
   const out = [...back]
   const seen = new Set(out.map(questionKey))
   for (let i = 0; out.length < CFG.QUESTIONS; i++) {
@@ -57,6 +60,7 @@ export function makeQuiz(review: ReviewItem[] = S.review, t: number = now(), mod
     seen.add(questionKey(q))
     out.push(q)
   }
+  S.hwNext = (Object.keys(GENERATORS) as HomeworkSkill[]).filter((id) => !out.some((q) => q.skill === id))
   return shuf(out)
 }
 

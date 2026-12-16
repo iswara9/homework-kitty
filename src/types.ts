@@ -163,6 +163,8 @@ export interface State {
   pets: Pet[]
   /** Blankets bought, with the colour the child picked. */
   blankets: Partial<Record<BlanketKind, BlanketLook>>
+  /** Homework types left out of the last round: they come first next round, so every type shows up. */
+  hwNext: HomeworkSkill[]
   /** Sad news to tell the child next time the game is open (an animal died). */
   news: string[]
 }

@@ -142,3 +142,15 @@ describe('a round', () => {
     }
   })
 })
+
+describe('every homework type shows up', () => {
+  it('two rounds in a row cover all types', async () => {
+    const { makeQuiz, GENERATORS } = await import('../src/quiz')
+    const { S } = await import('../src/state')
+    S.hwNext = []
+    for (let r = 0; r < 50; r++) {
+      const seen = new Set([...makeQuiz([], Date.now()), ...makeQuiz([], Date.now())].map((q) => q.skill))
+      expect(seen.size).toBe(Object.keys(GENERATORS).length)
+    }
+  })
+})
