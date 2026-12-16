@@ -25,6 +25,31 @@ export interface Settings {
   gender: 'girl' | 'boy'
   /** Show a microphone on some questions so the child can say the answer (needs internet). */
   voiceAnswers: boolean
+  /** Meows, purrs and squeaks. */
+  petSounds: boolean
+  /** Grown-ups pause hunger, sickness and the sick-day count (trips, busy weeks). */
+  vacation: boolean
+}
+
+export type PetKind = 'hamster' | 'rabbit'
+export type BlanketKind = 'basic' | 'premium'
+export type BlanketColour = 'pink' | 'blue' | 'purple' | 'yellow' | 'green' | 'orange'
+
+/** What every animal needs: the cat keeps these on State itself, hamsters and rabbits in `pets`. */
+export interface Needs {
+  /** Tummy 0–100. */
+  full: number
+  happy: number
+  sick: boolean
+  /** Hours the bowl has been empty. */
+  empty: number
+  /** Hours sick without medicine; at CFG.DIE_AFTER_SICK_H the animal dies. */
+  sickHours: number
+}
+
+export interface Pet extends Needs {
+  id: string
+  kind: PetKind
 }
 
 export interface SkillStat {
@@ -117,4 +142,14 @@ export interface State {
   sk: Partial<Record<SkillId, SkillStat>>
   log: Record<string, DayLog>
   review: ReviewItem[]
+  /** Hours the cat has been sick without medicine. */
+  sickHours: number
+  /** False after the cat died; a new cat can be adopted in the shop. */
+  alive: boolean
+  /** Hamsters and rabbits (up to CFG.MAX_PETS). */
+  pets: Pet[]
+  /** Blankets bought, with the colour the child picked. */
+  blankets: Partial<Record<BlanketKind, BlanketColour>>
+  /** Sad news to tell the child next time the game is open (an animal died). */
+  news: string[]
 }

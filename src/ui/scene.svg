@@ -4,9 +4,13 @@
  <!-- everything below uses a 400-wide stage centred in the room; the cat's feet stand on y = 240 -->
  <g transform="translate(25 0)">
   <g id="bowl">
-   <image id="bowlEmpty" data-art="bowl-empty" x="300" y="214" width="54" height="54"/>
-   <image id="kibble" data-art="icon-feed" x="300" y="214" width="54" height="54" style="display:none"/>
+   <image id="bowlEmpty" data-art="bowl-empty" x="284" y="214" width="54" height="54"/>
+   <image id="kibble" data-art="icon-feed" x="284" y="214" width="54" height="54" style="display:none"/>
   </g>
+  <!-- the blanket the cat sleeps on at night (scaled with the cat; see render in scene.ts) -->
+  <g id="blanketG" style="display:none"><image id="blanket" x="92" y="122" width="216" height="216"/></g>
+  <!-- hamsters and rabbits (src/ui/pets.ts): the back row is behind the cat, the front row in front -->
+  <g id="petsBack"></g>
   <g class="mover" id="mover"><g id="sizer"><g class="cat" id="cat">
    <ellipse cx="200" cy="240" rx="54" ry="8" fill="#000" opacity=".13"/>
    <image class="e happy" data-art="cat-happy" x="100" y="49" width="200" height="200"/>
@@ -16,6 +20,7 @@
    <image class="e sleep" data-art="cat-sleep" x="100" y="49" width="200" height="200"/>
    <image class="e eat" data-art="cat-eat" x="100" y="49" width="200" height="200"/>
    <image class="e laugh" data-art="cat-laugh" x="100" y="49" width="200" height="200"/>
+   <image class="e called" id="calledImg" x="100" y="49" width="200" height="200"/>
    <g class="e sleep"><g class="zz" font-family="Fredoka,system-ui,sans-serif" font-weight="700" fill="#7b6cf6"><text x="262" y="118" font-size="18">z</text><text x="278" y="98" font-size="24">z</text><text x="298" y="74" font-size="30">Z</text></g></g>
    <!-- running frames face right; flipped here so the cat faces the way the run animation moves it -->
    <g class="runf" transform="translate(400 0) scale(-1 1)">
@@ -25,6 +30,7 @@
     <image class="rf rf4" data-art="cat-run-4" x="100" y="49" width="200" height="200"/>
    </g>
   </g></g></g>
+  <g id="petsFront"></g>
   <g id="toy" style="display:none"><g class="ballpos"><g class="ballspin"><image data-art="yarn" x="-16" y="-16" width="32" height="32"/></g></g></g>
   <g id="fx"></g>
  </g>

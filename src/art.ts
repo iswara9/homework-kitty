@@ -8,6 +8,9 @@ export function art(name: string): string {
   return url
 }
 
+/** True if the picture exists (for optional pictures that may arrive later). */
+export const hasArt = (name: string): boolean => `./assets/art/${name}.webp` in files
+
 /** Fill in every element marked data-art="name": <img> gets src, SVG <image> gets href. */
 export function applyArt(root: ParentNode = document): void {
   root.querySelectorAll<Element>('[data-art]').forEach((el) => {

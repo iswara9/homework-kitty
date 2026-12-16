@@ -88,7 +88,7 @@ input.nm{font:inherit;font-size:22px;width:100%;padding:12px;border-radius:14px;
 @keyframes breathe{50%{transform:scale(1.015,.985)}}
 @keyframes sway{50%{transform:rotate(-12deg)}}
 .cat .e{display:none}
-.mood-happy .e.happy,.mood-sad .e.sad,.mood-sick .e.sick,.mood-eat .e.eat,.mood-love .e.love,.mood-laugh .e.laugh{display:inline}
+.mood-called .e.called,.mood-happy .e.happy,.mood-sad .e.sad,.mood-sick .e.sick,.mood-eat .e.eat,.mood-love .e.love,.mood-laugh .e.laugh{display:inline}
 .runf{display:none}.mover.run .runf{display:inline}.mover.run .cat .e{display:none!important}
 .rf{opacity:0}.mover.run .rf{animation:rf .48s steps(1,end) infinite}.rf2{animation-delay:.12s!important}.rf3{animation-delay:.24s!important}.rf4{animation-delay:.36s!important}
 @keyframes rf{0%{opacity:1}25%{opacity:0}100%{opacity:0}}
@@ -185,3 +185,21 @@ textarea.code{font-family:ui-monospace,monospace;font-size:13px;resize:vertical}
 .mic.on{background:#e0473d;box-shadow:0 3px 0 #a8302a;animation:talk .8s ease-in-out infinite}
 .heard{min-height:20px;margin:6px 0 0;font-size:15px;color:var(--soft);font-style:italic;text-align:center}
 @media (prefers-reduced-motion:reduce){.mic.on{animation:none}}
+/* calling the cat */
+.mood-called .cat{animation:perk .5s ease-out 2}
+@keyframes perk{30%{transform:translateY(-14px) scale(1.04)}60%{transform:translateY(0) scale(.98,1.02)}}
+.callBtn{position:absolute;left:10px;bottom:10px;z-index:2;display:flex;align-items:center;gap:6px;padding:8px 14px 8px 10px;border-radius:999px;background:rgba(255,255,255,.88);border:2px solid var(--line);color:var(--ink);font:inherit;font-size:17px;font-weight:600;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.room .callBtn svg{position:static;inset:auto;width:24px;height:24px;color:var(--acc);flex:none}
+.callBtn.listening{background:#e0473d;color:#fff;border-color:#a8302a}.callBtn.listening svg{color:#fff}
+.noCat .meters{visibility:hidden}
+/* hamsters and rabbits */
+.pet{cursor:pointer}
+.pet.sad image{filter:saturate(.75) brightness(.97)}
+.vacation .say{background:#e7f4ff}
+/* blanket colour swatches in the shop */
+.swatches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.swatch{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:6px;display:flex;flex-direction:column;align-items:center;font:inherit;font-size:16px;font-weight:600;color:var(--ink)}
+.swatch img{width:100%;aspect-ratio:1;object-fit:contain}
+.swatch.on{border-color:var(--acc)}
+.shop-sec{margin:18px 0 4px;font-size:18px}
+@media (prefers-reduced-motion:reduce){.mood-called .cat{animation:none}}

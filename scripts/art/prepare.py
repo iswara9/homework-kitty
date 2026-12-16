@@ -30,7 +30,7 @@ _tmp = tempfile.TemporaryDirectory(prefix='art-prepare-')
 TMP = Path(_tmp.name)
 OUT.mkdir(parents=True, exist_ok=True)
 
-SIT = ['cat-happy', 'cat-sad', 'cat-sick', 'cat-sleep', 'cat-eat', 'cat-love', 'cat-laugh']
+SIT = ['cat-happy', 'cat-sad', 'cat-sick', 'cat-sleep', 'cat-eat', 'cat-love', 'cat-laugh', 'cat-called']
 RUN = ['cat-run-1', 'cat-run-2', 'cat-run-3', 'cat-run-4']
 PROPS = ['bowl-empty', 'yarn', 'food-bag', 'medicine', 'coin', 'star', 'heart',
          'icon-homework', 'icon-feed', 'icon-play', 'icon-shop', 'icon-murojaah', 'icon-arabic',

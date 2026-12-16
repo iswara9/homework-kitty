@@ -12,7 +12,7 @@ import { refreshAyatCard } from './murojaah/ayatCard'
 import { load } from './state'
 import { openGrownups } from './ui/grownups'
 import { openRename } from './ui/name'
-import { feed, mountScene, play, render, tick } from './ui/scene'
+import { call, feed, mountScene, play, render, tick } from './ui/scene'
 import { initSheets, setAfterClose } from './ui/sheet'
 import { openShop } from './ui/shop'
 import { openStickerBook } from './ui/stickers'
@@ -48,7 +48,8 @@ $('aShop').onclick = () => { tick(); openShop() }
 $('aStick').onclick = () => { tick(); openStickerBook() }
 $('aQuiz').onclick = () => { tick(); openHomework() }
 $('aQuran').onclick = () => { tick(); openIslamic() }
-$('nameBtn').onclick = openRename
+$('nameBtn').onclick = () => (S.alive ? openRename() : openShop())
+$('aCall').onclick = call
 $('aParent').onclick = openGrownups
 
 tick()

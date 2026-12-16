@@ -1,5 +1,5 @@
-import { AYAT_MINUTE_CHOICES, CFG, DEFAULT_SETTINGS, SAVE_KEY, STAGES } from './config'
-import type { Settings, State } from './types'
+import { AYAT_MINUTE_CHOICES, BLANKET_COLOURS, CFG, DEFAULT_SETTINGS, PETS, SAVE_KEY, STAGES } from './config'
+import type { BlanketColour, BlanketKind, Needs, Pet, PetKind, Settings, State } from './types'
 import { clamp, now } from './util'
 
 /** The current game. Always the same object, so every module keeps a valid reference;
@@ -25,6 +25,7 @@ export function fresh(t: number = now()): State {
     name: 'Mochi', coins: CFG.START_COINS, food: CFG.START_FOOD, full: 80, happy: 80, sick: false, empty: 0,
     last: t, care: 0, born: dayKey(t), day: dayKey(t), feeds: 0, sickToday: false, stage: 0, rounds: 0,
     set: { ...DEFAULT_SETTINGS }, sk: {}, log: {}, review: [],
+    sickHours: 0, alive: true, pets: [], blankets: {}, news: [],
   }
 }
 
@@ -43,8 +44,45 @@ export function parseSave(raw: string | null): State {
   s.sk = s.sk || {}
   s.log = s.log || {}
   s.review = s.review || []
+  s.sickHours = num(s.sickHours, 0, CFG.DIE_AFTER_SICK_H, 0)
+  s.alive = s.alive !== false
+  s.pets = cleanPets(s.pets)
+  s.blankets = cleanBlankets(s.blankets)
+  s.news = Array.isArray(s.news) ? s.news.filter((t): t is string => typeof t === 'string').slice(-5).map((t) => t.slice(0, 200)) : []
   return s
 }
+
+const num = (v: unknown, lo: number, hi: number, d: number): number =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d
+
+/** Pets can come from a pasted progress code: keep only well-formed ones, at most CFG.MAX_PETS. */
+export function cleanPets(raw: unknown): Pet[] {
+  if (!Array.isArray(raw)) return []
+  const out: Pet[] = []
+  for (const p of raw) {
+    if (!p || typeof p !== 'object' || out.length >= CFG.MAX_PETS) continue
+    const r = p as Record<string, unknown>
+    if (typeof r.kind !== 'string' || !(r.kind in PETS)) continue
+    const id = typeof r.id === 'string' && /^[a-z0-9-]{1,24}$/.test(r.id) && !out.some((x) => x.id === r.id) ? r.id : newId()
+    out.push({
+      id, kind: r.kind as PetKind,
+      full: num(r.full, 0, 100, 80), happy: num(r.happy, 0, 100, 80), sick: r.sick === true,
+      empty: num(r.empty, 0, 24 * 30, 0), sickHours: num(r.sickHours, 0, CFG.DIE_AFTER_SICK_H, 0),
+    })
+  }
+  return out
+}
+
+function cleanBlankets(raw: unknown): Partial<Record<BlanketKind, BlanketColour>> {
+  const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
+  const ok = (v: unknown): v is BlanketColour => BLANKET_COLOURS.some((c) => c.id === v)
+  const out: Partial<Record<BlanketKind, BlanketColour>> = {}
+  if (ok(r.basic)) out.basic = r.basic
+  if (ok(r.premium)) out.premium = r.premium
+  return out
+}
+
+export const newId = (): string => 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36)
 
 /** Settings can come from a pasted progress code, so check every value and fall back to the default. */
 export function cleanSettings(raw: unknown): Settings {
@@ -63,6 +101,8 @@ export function cleanSettings(raw: unknown): Settings {
     ayatMinutes: AYAT_MINUTE_CHOICES.includes(r.ayatMinutes as number) ? (r.ayatMinutes as number) : D.ayatMinutes,
     gender: r.gender === 'boy' ? 'boy' : 'girl',
     voiceAnswers: bool(r.voiceAnswers, D.voiceAnswers),
+    petSounds: bool(r.petSounds, D.petSounds),
+    vacation: bool(r.vacation, D.vacation),
   }
 }
 
@@ -113,8 +153,13 @@ export function parseCode(code: string): State | null {
 export function replaceWith(s: State): void { setState(s); save() }
 
 export const stageOf = (c: number): number => (c >= STAGES[2].from ? 2 : c >= STAGES[1].from ? 1 : 0)
-/** 5.5 -> "5½" */
-export const fmt = (n: number): string => (Number.isInteger(n) ? String(n) : (Math.floor(n) || '') + '½')
+/** 5.5 -> "5½", 2.25 -> "2¼", 0.75 -> "¾" */
+export function fmt(n: number): string {
+  const whole = Math.floor(n + 1e-9), part = Math.round((n - whole) * 4)
+  if (part === 0) return String(whole)
+  if (part === 4) return String(whole + 1)
+  return (whole || '') + ['', '¼', '½', '¾'][part]
+}
 
 /* ---------- bedtime ---------- */
 export function asleepAt(t: number, set = S.set): boolean {
@@ -124,7 +169,21 @@ export function asleepAt(t: number, set = S.set): boolean {
 export const asleep = (): boolean => asleepAt(now())
 export const hourTxt = (h: number): string => (h % 12 || 12) + (h < 12 ? ' am' : ' pm')
 
-/** Move the cat's needs forward by `hours`, starting at time `start`. Hunger slows while asleep. */
+/** One step of `d` hours for one animal. `k` is the hunger speed (slower while asleep).
+ *  Returns true if the animal died (sick for CFG.DIE_AFTER_SICK_H hours without medicine). */
+function step(a: Needs, d: number, k: number): boolean {
+  a.full = clamp(a.full - (k * d * 100) / CFG.HOURS_PER_MEAL, 0, 100)
+  if (a.full <= 0) {
+    a.empty += d
+    if (a.empty >= CFG.SICK_AFTER_EMPTY_H) a.sick = true
+  }
+  if (a.sick) a.sickHours += d
+  a.happy = clamp(a.happy - k * d * (a.sick ? 100 / 10 : a.full <= 0 ? 100 / 14 : 100 / 24), 0, 100)
+  return a.sick && a.sickHours >= CFG.DIE_AFTER_SICK_H
+}
+
+/** Move every animal's needs forward by `hours`, starting at time `start`. Hunger slows while asleep.
+ *  Animals that stay sick too long die: the cat is marked not alive, pets are removed, and `news` gets a message. */
 export function sim(s: State, hours: number, start: number): void {
   let h = Math.min(hours, 24 * 30)
   let t = start + Math.max(0, hours - h) * 36e5
@@ -133,13 +192,27 @@ export function sim(s: State, hours: number, start: number): void {
     h -= d
     t += d * 36e5
     const k = asleepAt(t, s.set) ? CFG.NIGHT_RATE : 1
-    s.full = clamp(s.full - (k * d * 100) / CFG.HOURS_PER_MEAL, 0, 100)
-    if (s.full <= 0) {
-      s.empty += d
-      if (s.empty >= CFG.SICK_AFTER_EMPTY_H) { s.sick = true; s.sickToday = true }
+    if (s.alive) {
+      const wasSick = s.sick
+      if (step(s, d, k)) {
+        s.alive = false
+        s.news.push(`${s.name} was sick for a long time without medicine, and passed away.`)
+      }
+      if (s.sick && !wasSick) s.sickToday = true
     }
-    s.happy = clamp(s.happy - k * d * (s.sick ? 100 / 10 : s.full <= 0 ? 100 / 14 : 100 / 24), 0, 100)
+    for (const p of [...s.pets]) {
+      if (step(p, d, k)) {
+        s.pets = s.pets.filter((x) => x !== p)
+        s.news.push(`Your ${PETS[p.kind].name.toLowerCase()} was sick for a long time without medicine, and passed away.`)
+      }
+    }
   }
+}
+
+/** Bring the game up to time `t`. On vacation (set by grown-ups) nothing changes: no hunger, no sickness. */
+export function advance(s: State, t: number = now()): void {
+  if (!s.set.vacation) sim(s, (t - s.last) / 36e5, s.last)
+  s.last = t
 }
 
 /** On a new day reset the daily counters. The cat grows with its age (day 10 young cat, day 30 adult).
@@ -148,11 +221,13 @@ export function rollDay(s: State, t: number = now()): number {
   const k = dayKey(t)
   if (s.day !== k) {
     s.day = k; s.feeds = 0; s.sickToday = s.sick; s.rounds = 0
+    // a cat that slept on its blanket wakes up happier
+    if (s.alive && (s.blankets.basic || s.blankets.premium)) s.happy = clamp(s.happy + CFG.BLANKET_HAPPY, 0, 100)
     const cut = t - 21 * 864e5
     for (const d in s.log) if (keyDate(d).getTime() < cut) delete s.log[d]
   }
   const st = stageOf(ageDays(s, t))
-  if (st > s.stage) { s.stage = st; return st }
+  if (s.alive && st > s.stage) { s.stage = st; return st }
   return -1
 }
 

@@ -42,6 +42,18 @@ in Bahasa Indonesia with English. Phrases follow the girl/boy setting in Grown-u
 device's Arabic computer voice. Edit `src/quiz/arabic.ts` to add words; tests check the harakat.
 Arabic is not part of the Cambridge Primary frameworks used for the other subjects.
 
+## Pets, blankets and the 3-day rule
+
+- **Hamsters (45 coins) and rabbits (75 coins)**: up to 5 together, plus the cat. They share the food bag (a hamster eats ¼ meal, a rabbit ½), get hungry and sick like the cat, and run around the room often. Tap one to pet it.
+- **Feed** feeds every hungry animal; the cat eats first if food runs short.
+- **Medicine** is bought per sick animal: cat 5, rabbit 3, hamster 2 coins.
+- **The 3-day rule**: an animal that stays sick for 72 hours without medicine dies. The game warns after 1 and 2 days. A gentle message tells the child next time. A new cat costs 100 coins; coins, stickers and levels stay.
+- **Vacation mode** (Grown-ups) pauses hunger, sickness and the sick-day count. The cat's age keeps counting.
+- **Blankets**: Soft blanket (30) and Fluffy bed (60), in a colour the child picks (changing colour later is free). The cat sleeps on it at night and wakes up happier.
+- **Call**: tap Call (and say the cat's name when online) and the cat answers. `cat-called.png` is optional; until it exists the cat uses its happy face.
+- **Sounds**: meows, purr, a hamster squeak and a bunny sneeze, all CC0 from Freesound (see `scripts/art/prepare_pets.py` for the files). Grown-ups can turn them off.
+- Rules live in `src/care.ts` (tested in `tests/care.test.ts`), the room's pets in `src/ui/pets.ts`, prices in `src/config.ts`. New pet pictures or sounds: `python3 scripts/art/prepare_pets.py <pictures folder> <sounds folder>`.
+
 ## Answer by speaking
 
 In **Finish the sentence** and **Arabic talk**, a microphone button lets the child say the answer instead of tapping it.

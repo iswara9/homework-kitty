@@ -34,7 +34,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,webp,woff2,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,png,webp,woff2,webmanifest}', 'assets/*.mp3'],
         cleanupOutdatedCaches: true,
         // take over straight away, so an update never waits for every tab to close
         skipWaiting: true,

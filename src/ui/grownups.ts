@@ -1,5 +1,5 @@
 /** Grown-ups area: a small multiplication gate, the weekly report, settings and test buttons. */
-import { AYAT_MINUTE_CHOICES, CFG } from '../config'
+import { AYAT_MINUTE_CHOICES, BLANKETS, CFG, PETS } from '../config'
 import { SK, SKILL_IDS, skOf, tierOf } from '../skills'
 import { S, ageDays, dayKey, exportCode, hourTxt, keyDate, parseCode, replaceWith, reset, save, stageOf } from '../state'
 import type { SkillId } from '../types'
@@ -77,6 +77,7 @@ function report(): void {
  <label class="set">Bedtime ${sel('sB', [19, 20, 21, 22], S.set.bed, hourTxt)}</label>
  <label class="set">Wake-up time ${sel('sW', [5, 6, 7, 8], S.set.wake, hourTxt)}</label>
  <label class="set">Read questions aloud <input type="checkbox" id="sV" ${S.set.voice ? 'checked' : ''}></label>
+ <label class="set">Pet sounds (meows and squeaks) <input type="checkbox" id="sPS" ${S.set.petSounds ? 'checked' : ''}></label>
  <label class="set">Arabic phrases for a <select id="sG"><option value="girl" ${S.set.gender === 'girl' ? 'selected' : ''}>girl</option><option value="boy" ${S.set.gender === 'boy' ? 'selected' : ''}>boy</option></select></label>
  <h3 class="sec">Answer by speaking</h3>
  <p class="kind">In “Finish the sentence” and “Arabic talk”, your child can tap the microphone and say the answer instead of tapping it. A clear answer (75% alike or more) counts as that choice; a close one asks to say it again. This needs the internet: the device sends the voice to Apple or Google to turn it into text. The game keeps no recordings. Without internet these questions are tap-only.</p>
@@ -91,8 +92,13 @@ function report(): void {
  <label class="set">Show an ayah above the cat <input type="checkbox" id="sA" ${S.set.ayatCard ? 'checked' : ''}></label>
  <label class="set">Change the ayah every ${sel('sM', AYAT_MINUTE_CHOICES, S.set.ayatMinutes, (v) => `${v} minute${v > 1 ? 's' : ''}`)}</label>
  <p class="kind">Quran text (Uthmani) and Indonesian translation (Kemenag) from The Noble Qur'an Encyclopedia, quranenc.com, via quran-json (CC-BY-SA 4.0). Recitation: Mishary Rashid Alafasy, from EveryAyah.com.</p>
+ <h3 class="sec">Vacation mode</h3>
+ <p class="kind">Going on a trip, or a busy week without the iPad? Vacation mode pauses hunger, sickness and the sick-day count for every animal, so nobody gets sick or dies while ${esc(S.alive ? S.name : 'the pets')} can't be looked after. The cat's age keeps counting. Turn it off when you're back.</p>
+ <label class="set">On vacation <input type="checkbox" id="sVac" ${S.set.vacation ? 'checked' : ''}></label>
  <h3 class="sec">How the cat works</h3>
- <p>${nm} grows with age: kitten on days 1–9 (eats ½ meal), young cat on days 10–29 (1 meal), adult from day 30 (2 meals). Today is day ${ageDays(S) + 1}; fed ${S.feeds} time${S.feeds === 1 ? '' : 's'} today.</p>
+ <p>${S.alive ? `${nm} grows with age: kitten on days 1–9 (eats ½ meal), young cat on days 10–29 (1 meal), adult from day 30 (2 meals). Today is day ${ageDays(S) + 1}; fed ${S.feeds} time${S.feeds === 1 ? '' : 's'} today.` : `There is no cat right now. A new kitten costs ${CFG.CAT_PRICE} coins in the shop; coins, stickers and levels are kept.`}</p>
+ <p>Hamsters (${PETS.hamster.price} coins, eat ¼ meal) and rabbits (${PETS.rabbit.price} coins, eat ½ meal) get hungry and sick like the cat; up to ${CFG.MAX_PETS} live in the room. Medicine: cat ${CFG.MED_PRICE}, rabbit ${PETS.rabbit.med}, hamster ${PETS.hamster.med} coins. <b>An animal that stays sick for ${CFG.DIE_AFTER_SICK_H / 24} days without medicine dies.</b> The game warns after 1 and 2 days. Pets: ${S.pets.length ? S.pets.map((p) => PETS[p.kind].name.toLowerCase() + (p.sick ? ' (sick)' : '')).join(', ') : 'none yet'}.</p>
+ <p>Blankets (${BLANKETS.basic.price} and ${BLANKETS.premium.price} coins) are where the cat sleeps at night; with one, the cat wakes up happier.</p>
  <p>Feed about every ${CFG.HOURS_PER_MEAL} hours. Hunger slows down while ${nm} sleeps. If the bowl stays empty for ${CFG.SICK_AFTER_EMPTY_H} hours, ${nm} gets sick until it gets medicine. Each right first-try answer pays ${CFG.COINS_PER_CORRECT} coin, in up to ${S.set.rounds} coin round${S.set.rounds > 1 ? 's' : ''} a day. Extra rounds are practice only.</p>
  ${import.meta.env.DEV ? '<h3 class="sec">Testing (only in npm run dev)</h3><button class="big ghost" id="skip">Skip ahead 4 hours</button><button class="big ghost" id="addDay">Make the cat 1 day older</button>' : ''}
  <h3 class="sec">Move progress</h3>
@@ -107,6 +113,13 @@ function report(): void {
     num('sB', (v) => (S.set.bed = v))
     num('sW', (v) => (S.set.wake = v))
     $<HTMLInputElement>('sV').onchange = (e) => { S.set.voice = (e.target as HTMLInputElement).checked; save() }
+    $<HTMLInputElement>('sPS').onchange = (e) => { S.set.petSounds = (e.target as HTMLInputElement).checked; save() }
+    $<HTMLInputElement>('sVac').onchange = (e) => {
+      tick() // count the time up to now before pausing, or nothing before resuming
+      S.set.vacation = (e.target as HTMLInputElement).checked
+      S.last = Date.now(); save(); render()
+      toast(S.set.vacation ? 'Vacation mode on: everyone is resting.' : 'Welcome back! Vacation mode is off.')
+    }
     $<HTMLSelectElement>('sG').onchange = (e) => { S.set.gender = (e.target as HTMLSelectElement).value as 'girl' | 'boy'; save() }
     const boxes = () => [...document.querySelectorAll<HTMLInputElement>('#surahs input')]
     const saveSurahs = () => {
