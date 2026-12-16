@@ -140,17 +140,18 @@ describe('blankets', () => {
   it('buys once, then changes colour for free; the fluffy bed is used first', () => {
     const s = fresh(at(9))
     s.coins = 100
-    expect(buyBlanket(s, 'basic', 'blue')).toBe(true)
+    expect(buyBlanket(s, 'basic', { style: 'plain', a: '#8cb0f0', b: '#ffffff' })).toBe(true)
     expect(s.coins).toBe(70)
-    expect(buyBlanket(s, 'basic', 'pink')).toBe(true)
+    const mix = { style: 'mix' as const, a: '#f7a8c4', b: '#c4a8f0' }
+    expect(buyBlanket(s, 'basic', mix)).toBe(true)
     expect(s.coins).toBe(70)
-    expect(blanketInUse(s)).toEqual({ kind: 'basic', colour: 'pink' })
-    expect(buyBlanket(s, 'premium', 'green')).toBe(true)
+    expect(blanketInUse(s)).toEqual({ kind: 'basic', look: mix })
+    expect(buyBlanket(s, 'premium', { style: 'rainbow', a: '#ffffff', b: '#ffffff' })).toBe(true)
     expect(blanketInUse(s)?.kind).toBe('premium')
   })
   it('the cat wakes up happier with a blanket', () => {
     const s = fresh(at(9))
-    s.happy = 50; s.blankets.basic = 'blue'
+    s.happy = 50; s.blankets.basic = { style: 'plain', a: '#8cb0f0', b: '#ffffff' }
     rollDay(s, at(7, 2))
     expect(s.happy).toBe(50 + CFG.BLANKET_HAPPY)
   })
@@ -174,13 +175,16 @@ describe('saved games and progress codes', () => {
     expect(s.pets[0].id).toMatch(/^[a-z0-9-]+$/)
     expect(s.pets[0].full).toBe(80)
     expect(s.pets[0].sick).toBe(false)
-    expect(s.blankets).toEqual({ premium: 'blue' })
+    // old saves kept a colour name: it becomes the same colour
+    expect(s.blankets).toEqual({ premium: { style: 'plain', a: '#8cc4f0', b: '#ffffff' } })
+    const bad = parseSave(JSON.stringify({ name: 'X', blankets: { basic: { style: 'plain', a: 'url(javascript:x)' }, premium: { style: 'mix', a: '#ABCDEF', b: '<b>' } } }))
+    expect(bad.blankets).toEqual({ premium: { style: 'mix', a: '#abcdef', b: '#ffffff' } })
   })
   it('moving progress keeps pets and blankets', () => {
     const s = fresh(at(9))
-    s.coins = 200; buyPet(s, 'rabbit'); buyBlanket(s, 'basic', 'green')
+    s.coins = 200; buyPet(s, 'rabbit'); buyBlanket(s, 'basic', { style: 'stripes', a: '#9bd8a0', b: '#f5d76e' })
     const back = parseCode(exportCode(s))!
     expect(back.pets[0].kind).toBe('rabbit')
-    expect(back.blankets.basic).toBe('green')
+    expect(back.blankets.basic).toEqual({ style: 'stripes', a: '#9bd8a0', b: '#f5d76e' })
   })
 })

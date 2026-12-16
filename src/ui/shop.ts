@@ -1,10 +1,11 @@
 /** The shop: food, medicine for each sick animal, blankets (with a colour), hamsters and rabbits, a new cat. */
 import { beep } from '../audio'
 import { art } from '../art'
-import { BLANKETS, BLANKET_COLOURS, CFG, PETS } from '../config'
+import { BLANKETS, CFG, PETS } from '../config'
 import { adoptCat, buyBlanket, buyPet, cure, medPrice, sickLevel } from '../care'
 import { S, save } from '../state'
-import type { BlanketKind, PetKind } from '../types'
+import type { BlanketKind, BlanketLook, PetKind } from '../types'
+import { bindMixer, blanketURL, mixerHTML } from './blanket'
 import { $, esc } from '../util'
 import { X, openSheet, toast } from './sheet'
 
@@ -33,7 +34,8 @@ export function openShop(): void {
  <h3 class="shop-sec">Blankets</h3>
  ${(Object.keys(BLANKETS) as BlanketKind[]).map((k) => {
     const owned = S.blankets[k]
-    return `<div class="row"><img class="shopimg" src="${art(`blanket-${k}-${owned || 'pink'}`)}" alt=""><div class="t"><h3>${BLANKETS[k].name}</h3><p>${BLANKETS[k].about} · ${owned ? 'yours!' : BLANKETS[k].price + ' coins'}</p></div>${owned ? `<button class="buy" id="b-${k}">Colour</button>` : btn('b-' + k, BLANKETS[k].price)}</div>`
+    const pic = (owned && blanketURL(k, owned, () => { const el = document.getElementById('bimg-' + k) as HTMLImageElement | null; const u = blanketURL(k, owned, () => {}); if (el && u) el.src = u })) || art('blanket-' + k)
+    return `<div class="row"><img class="shopimg" id="bimg-${k}" src="${pic}" alt=""><div class="t"><h3>${BLANKETS[k].name}</h3><p>${BLANKETS[k].about} · ${owned ? 'yours!' : BLANKETS[k].price + ' coins'}</p></div>${owned ? `<button class="buy" id="b-${k}">Colours</button>` : btn('b-' + k, BLANKETS[k].price, true, 'Design it')}</div>`
   }).join('')}
  ${S.coins < CFG.FOOD_PRICE ? '<p class="kind" style="text-align:center;margin-top:14px">Not enough coins. Do homework to earn more!</p>' : ''}`, () => {
       $('mn').onclick = () => { q = Math.max(1, q - 1); draw() }
@@ -52,27 +54,32 @@ export function openShop(): void {
         if (!buyPet(S, k)) return
         save(); beep(true); toast(`Welcome, little ${PETS[k].name.toLowerCase()}!`); draw()
       }
-      for (const k of Object.keys(BLANKETS) as BlanketKind[]) $('b-' + k).onclick = () => pickColour(k)
+      for (const k of Object.keys(BLANKETS) as BlanketKind[]) $('b-' + k).onclick = () => design(k)
       const cat = document.getElementById('bCat')
       if (cat) cat.onclick = adopt
     })
   }
 
-  /** Choose a colour: buying the blanket, or changing the colour of one already bought (free). */
-  const pickColour = (k: BlanketKind) => {
+  /** The colour mixer: design a blanket before buying it, or change one already bought (free). */
+  const design = (k: BlanketKind) => {
     const owned = S.blankets[k]
+    let look: BlanketLook = owned ? { ...owned } : { style: 'plain', a: '#f7a8c4', b: '#ffffff' }
     openSheet(`<div class="sh-top"><h2>${BLANKETS[k].name}</h2>${X}</div>
- <p class="lead">${owned ? 'Pick a new colour (free).' : `Pick a colour. It costs ${BLANKETS[k].price} coins.`}</p>
- <div class="swatches">${BLANKET_COLOURS.map((c) => `<button class="swatch${owned === c.id ? ' on' : ''}" data-c="${c.id}"><img src="${art(`blanket-${k}-${c.id}`)}" alt="">${c.name}</button>`).join('')}</div>
+ ${mixerHTML(k, !!owned)}
+ <button class="big" id="bsave">${owned ? 'Save my colours' : `Buy for ${BLANKETS[k].price}`}</button>
  <button class="big ghost" id="back">Back to the shop</button>`, () => {
-      document.querySelectorAll<HTMLButtonElement>('.swatch').forEach((b) => (b.onclick = () => {
-        const c = BLANKET_COLOURS.find((x) => x.id === b.dataset.c)
-        if (!c) return
-        if (!buyBlanket(S, k, c.id)) { toast('Not enough coins yet. Do homework to earn more!'); return }
+      bindMixer(k, look, (l) => (look = l))
+      if (!owned && S.coins < BLANKETS[k].price) {
+        const b = $<HTMLButtonElement>('bsave')
+        b.disabled = true
+        b.textContent = `Need ${BLANKETS[k].price} coins (you have ${S.coins})`
+      }
+      $('bsave').onclick = () => {
+        if (!buyBlanket(S, k, look)) { toast('Not enough coins yet. Do homework to earn more!'); return }
         save(); beep(true)
-        toast(owned ? `Now it’s ${c.name.toLowerCase()}!` : `A ${c.name.toLowerCase()} ${BLANKETS[k].name.toLowerCase()}! ${S.alive ? S.name + ' will sleep on it tonight.' : ''}`)
+        toast(owned ? 'New colours saved!' : `Your ${BLANKETS[k].name.toLowerCase()} is ready! ${S.alive ? S.name + ' will sleep on it tonight.' : ''}`)
         draw()
-      }))
+      }
       $('back').onclick = draw
     })
   }

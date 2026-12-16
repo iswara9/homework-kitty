@@ -55,7 +55,7 @@ These count toward the same daily coin rounds as homework, murojaah and Arabic, 
 - **Medicine** is bought per sick animal: cat 5, rabbit 3, hamster 2 coins.
 - **The 3-day rule**: an animal that stays sick for 72 hours without medicine dies. The game warns after 1 and 2 days. A gentle message tells the child next time. A new cat costs 100 coins; coins, stickers and levels stay.
 - **Vacation mode** (Grown-ups) pauses hunger, sickness and the sick-day count. The cat's age keeps counting.
-- **Blankets**: Soft blanket (30) and Fluffy bed (60), in a colour the child picks (changing colour later is free). The cat sleeps on it at night and wakes up happier.
+- **Blankets**: Soft blanket (30) and Fluffy bed (60), designed in a colour mixer: 12 ready colours or any colour from the sliders, in 4 styles (one colour, mix two, stripes, rainbow). Changing it later is free. The pictures are white and coloured in the browser (`src/ui/blanket.ts`). The cat sleeps on it at night and wakes up happier.
 - **Call**: tap Call (and say the cat's name when online) and the cat answers. `cat-called.png` is optional; until it exists the cat uses its happy face.
 - **Sounds**: meows, purr, a hamster squeak and a bunny sneeze, all CC0 from Freesound (see `scripts/art/prepare_pets.py` for the files). Grown-ups can turn them off.
 - Rules live in `src/care.ts` (tested in `tests/care.test.ts`), the room's pets in `src/ui/pets.ts`, prices in `src/config.ts`. New pet pictures or sounds: `python3 scripts/art/prepare_pets.py <pictures folder> <sounds folder>`.

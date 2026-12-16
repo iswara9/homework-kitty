@@ -1,4 +1,4 @@
-import type { BlanketColour, BlanketKind, PetKind, Settings } from './types'
+import type { BlanketKind, PetKind, Settings } from './types'
 
 /** Game balance. Change numbers here. */
 export const CFG = {
@@ -38,12 +38,17 @@ export const BLANKETS: Record<BlanketKind, { name: string; price: number; about:
   basic: { name: 'Soft blanket', price: 30, about: 'A cosy blanket for sleeping' },
   premium: { name: 'Fluffy bed', price: 60, about: 'A thick, fluffy bed for sleeping' },
 }
-/** Keep in step with COLOURS in scripts/art/prepare_pets.py. */
-export const BLANKET_COLOURS: { id: BlanketColour; name: string; css: string }[] = [
-  { id: 'pink', name: 'Pink', css: '#f7a8c4' }, { id: 'blue', name: 'Blue', css: '#8cc4f0' },
-  { id: 'purple', name: 'Purple', css: '#c4a8f0' }, { id: 'yellow', name: 'Yellow', css: '#f5d76e' },
-  { id: 'green', name: 'Green', css: '#9bd8a0' }, { id: 'orange', name: 'Orange', css: '#f7b27a' },
+/** Ready-made colours in the blanket colour mixer (she can also make her own with the sliders). */
+export const BLANKET_PALETTE: { name: string; hex: string }[] = [
+  { name: 'Pink', hex: '#f7a8c4' }, { name: 'Red', hex: '#ef6b6b' }, { name: 'Orange', hex: '#f7b27a' },
+  { name: 'Yellow', hex: '#f5d76e' }, { name: 'Lime', hex: '#c6e377' }, { name: 'Green', hex: '#9bd8a0' },
+  { name: 'Mint', hex: '#9fe3d3' }, { name: 'Sky', hex: '#a8d8f5' }, { name: 'Blue', hex: '#8cb0f0' },
+  { name: 'Purple', hex: '#c4a8f0' }, { name: 'Brown', hex: '#c9a27e' }, { name: 'Grey', hex: '#c4c4c4' },
 ]
+/** Colours of earlier saves (before the mixer). */
+export const OLD_BLANKET_COLOURS: Record<string, string> = {
+  pink: '#f7a8c4', blue: '#8cc4f0', purple: '#c4a8f0', yellow: '#f5d76e', green: '#9bd8a0', orange: '#f7b27a',
+}
 
 /** Where the save lives in the browser. Never change this, or players lose their cat. */
 export const SAVE_KEY = 'homework-kitty-v1'

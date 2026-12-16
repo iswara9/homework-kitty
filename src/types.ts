@@ -35,7 +35,10 @@ export interface Settings {
 
 export type PetKind = 'hamster' | 'rabbit'
 export type BlanketKind = 'basic' | 'premium'
-export type BlanketColour = 'pink' | 'blue' | 'purple' | 'yellow' | 'green' | 'orange'
+/** How a blanket looks: one colour, two colours fading into each other, two-colour stripes, or a rainbow.
+ *  Colours are '#rrggbb'; `b` is only used by mix and stripes. */
+export type BlanketStyle = 'plain' | 'mix' | 'stripes' | 'rainbow'
+export interface BlanketLook { style: BlanketStyle; a: string; b: string }
 
 /** What every animal needs: the cat keeps these on State itself, hamsters and rabbits in `pets`. */
 export interface Needs {
@@ -151,7 +154,7 @@ export interface State {
   /** Hamsters and rabbits (up to CFG.MAX_PETS). */
   pets: Pet[]
   /** Blankets bought, with the colour the child picked. */
-  blankets: Partial<Record<BlanketKind, BlanketColour>>
+  blankets: Partial<Record<BlanketKind, BlanketLook>>
   /** Sad news to tell the child next time the game is open (an animal died). */
   news: string[]
 }

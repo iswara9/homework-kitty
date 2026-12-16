@@ -12,6 +12,7 @@ import { normalize, score } from '../voice/match'
 import type { Needs } from '../types'
 import { $, R, clamp, esc, now, pick } from '../util'
 import { initPets, petsAte, renderPets, setPetSay } from './pets'
+import { blanketURL } from './blanket'
 import { X, isOpen, openSheet, toast } from './sheet'
 
 let eating = false
@@ -95,7 +96,7 @@ export function render(): void {
   $<SVGElement>('blanketG').style.display = showBlanket ? '' : 'none'
   if (bl) {
     $<SVGElement>('blanketG').setAttribute('transform', sz)
-    $<SVGImageElement>('blanket').setAttribute('href', art(`blanket-${bl.kind}-${bl.colour}`))
+    $<SVGImageElement>('blanket').setAttribute('href', blanketURL(bl.kind, bl.look, render) || art('blanket-' + bl.kind))
   }
   renderPets()
 

@@ -1,8 +1,8 @@
 /** Looking after every animal: feeding, medicine, buying pets and blankets, adopting a new cat.
  *  Plain functions on the game state (no screen code), so they are easy to test. */
 import { BLANKETS, CFG, PETS, STAGES } from './config'
-import { dayKey, newId } from './state'
-import type { BlanketColour, BlanketKind, Needs, Pet, PetKind, State } from './types'
+import { cleanLook, dayKey, newId } from './state'
+import type { BlanketKind, BlanketLook, Needs, Pet, PetKind, State } from './types'
 import { clamp } from './util'
 
 /** A tummy above this is "full": it doesn't eat now. */
@@ -72,19 +72,21 @@ export function buyPet(s: State, kind: PetKind): Pet | null {
   return p
 }
 
-/** Buy a blanket in a colour, or change the colour of one already owned (free). */
-export function buyBlanket(s: State, kind: BlanketKind, colour: BlanketColour): boolean {
-  if (s.blankets[kind]) { s.blankets[kind] = colour; return true }
+/** Buy a blanket with the look she made, or change the look of one already owned (free). */
+export function buyBlanket(s: State, kind: BlanketKind, look: BlanketLook): boolean {
+  const l = cleanLook(look)
+  if (!l) return false
+  if (s.blankets[kind]) { s.blankets[kind] = l; return true }
   if (s.coins < BLANKETS[kind].price) return false
   s.coins -= BLANKETS[kind].price
-  s.blankets[kind] = colour
+  s.blankets[kind] = l
   return true
 }
 
 /** The blanket the cat sleeps on: the fluffy bed if there is one. */
-export function blanketInUse(s: State): { kind: BlanketKind; colour: BlanketColour } | null {
-  if (s.blankets.premium) return { kind: 'premium', colour: s.blankets.premium }
-  if (s.blankets.basic) return { kind: 'basic', colour: s.blankets.basic }
+export function blanketInUse(s: State): { kind: BlanketKind; look: BlanketLook } | null {
+  if (s.blankets.premium) return { kind: 'premium', look: s.blankets.premium }
+  if (s.blankets.basic) return { kind: 'basic', look: s.blankets.basic }
   return null
 }
 

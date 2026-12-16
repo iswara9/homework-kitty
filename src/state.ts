@@ -1,5 +1,5 @@
-import { AYAT_MINUTE_CHOICES, BLANKET_COLOURS, CFG, DEFAULT_SETTINGS, PETS, SAVE_KEY, STAGES } from './config'
-import type { BlanketColour, BlanketKind, Needs, Pet, PetKind, Settings, State } from './types'
+import { AYAT_MINUTE_CHOICES, CFG, OLD_BLANKET_COLOURS, DEFAULT_SETTINGS, PETS, SAVE_KEY, STAGES } from './config'
+import type { BlanketKind, BlanketLook, Needs, Pet, PetKind, Settings, State } from './types'
 import { clamp, now } from './util'
 
 /** The current game. Always the same object, so every module keeps a valid reference;
@@ -73,12 +73,26 @@ export function cleanPets(raw: unknown): Pet[] {
   return out
 }
 
-function cleanBlankets(raw: unknown): Partial<Record<BlanketKind, BlanketColour>> {
+const HEX = /^#[0-9a-f]{6}$/i
+const STYLES = ['plain', 'mix', 'stripes', 'rainbow']
+
+/** A blanket look from a save or a pasted progress code; old saves stored a colour name. */
+export function cleanLook(v: unknown): BlanketLook | null {
+  if (typeof v === 'string') return OLD_BLANKET_COLOURS[v] ? { style: 'plain', a: OLD_BLANKET_COLOURS[v], b: '#ffffff' } : null
+  if (!v || typeof v !== 'object') return null
+  const r = v as Record<string, unknown>
+  if (typeof r.style !== 'string' || !STYLES.includes(r.style) || typeof r.a !== 'string' || !HEX.test(r.a)) return null
+  const b = typeof r.b === 'string' && HEX.test(r.b) ? r.b : '#ffffff'
+  return { style: r.style as BlanketLook['style'], a: r.a.toLowerCase(), b: b.toLowerCase() }
+}
+
+function cleanBlankets(raw: unknown): Partial<Record<BlanketKind, BlanketLook>> {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
-  const ok = (v: unknown): v is BlanketColour => BLANKET_COLOURS.some((c) => c.id === v)
-  const out: Partial<Record<BlanketKind, BlanketColour>> = {}
-  if (ok(r.basic)) out.basic = r.basic
-  if (ok(r.premium)) out.premium = r.premium
+  const out: Partial<Record<BlanketKind, BlanketLook>> = {}
+  for (const k of ['basic', 'premium'] as BlanketKind[]) {
+    const l = cleanLook(r[k])
+    if (l) out[k] = l
+  }
   return out
 }
 

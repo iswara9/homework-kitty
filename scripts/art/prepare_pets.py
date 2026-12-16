@@ -8,7 +8,7 @@ Pictures:
 - white backgrounds made transparent (white animals keep their white fur: no "hole" detection)
 - every sitting pose of one animal stands on the same ground line, centred, at the same height
 - running frames get the same height and ground line, so the animal doesn't grow while it runs
-- blankets were drawn in white: saved once per colour the child can choose in the shop
+- blankets were drawn in white and are saved white: the game colours them with the child's design
 Sounds:
 - trimmed to the useful part, faded in and out, made mono and equally loud, saved as small MP3s
 """
@@ -34,9 +34,6 @@ GROUND, CANVAS = 980, 1024
 
 POSES = ['sit', 'happy', 'sick', 'eat', 'sleep']
 RUN = ['run-1', 'run-2']
-# colours the child can pick for a blanket; keep in step with BLANKET_COLOURS in src/config.ts
-COLOURS = {'pink': (247, 168, 196), 'blue': (140, 196, 240), 'purple': (196, 168, 240),
-           'yellow': (245, 215, 110), 'green': (155, 216, 160), 'orange': (247, 178, 122)}
 # the uploaded file name for each blanket
 BLANKETS = {'basic': 'basic-blanket', 'premium': 'premium-blanket'}
 
@@ -84,6 +81,7 @@ def animal(kind: str):
 
 
 def blankets():
+    # saved white: the game colours them while she designs (src/ui/blanket.ts multiplies her colours in)
     for key, file in BLANKETS.items():
         im = transparent(file)
         b = bbox(im)
@@ -91,12 +89,7 @@ def blankets():
         side = max(im.width, im.height) + 20
         sq = Image.new('RGBA', (side, side))
         sq.alpha_composite(im, ((side - im.width) // 2, (side - im.height) // 2))
-        a = np.asarray(sq).astype(np.float32)
-        for colour, rgb in COLOURS.items():
-            # multiply: white takes the colour, grey dots and outlines stay darker
-            t = a.copy()
-            t[..., :3] = a[..., :3] * (np.array(rgb, np.float32) / 255.0)
-            save(Image.fromarray(t.clip(0, 255).astype(np.uint8), 'RGBA'), f'blanket-{key}-{colour}', 384)
+        save(sq, f'blanket-{key}', 384)
 
 
 # ---------------------------------------------------------------- sounds
