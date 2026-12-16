@@ -22,7 +22,10 @@ describe('every question type', () => {
           expect(q.skill).toBe(id)
           expect(q.hint.length).toBeGreaterThan(0)
           expect(q.say.length).toBeGreaterThan(0)
-          if (q.spell) {
+          if (q.tap) {
+            expect(q.pic).toContain('data-hit="ok"')
+            expect(q.ans.length).toBeGreaterThan(3)
+          } else if (q.spell) {
             expect([...q.letters!].sort().join('')).toBe([...q.ans].sort().join(''))
           } else {
             expect(q.opts).toContain(q.ans)

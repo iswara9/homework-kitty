@@ -89,10 +89,11 @@ Questions follow the Cambridge Primary curriculum frameworks for **Stage 1 and S
 | Shapes & space | first/left/right of a shape in a row of 3, half turns, mirror letters | rows of 4, quarter turns | between, counting left/right, moving a shape, anticlockwise turns | position, direction and turns (Gp strand); 2D shapes (Gg strand) |
 | Big ideas (creativity) | pick any of 2 good ideas | any of 3 good ideas | same | every sensible idea earns the coin; only the silly choice is wrong |
 | Think it through (critical thinking) | true or not true, what happens, feelings, kind choices | what is silly, why, fair and safe plans | which is NOT true, fact or opinion, if-then | general thinking skills, not tied to one objective |
+| Spot the difference | 4 things, one missing or extra | 5 things, also a new colour or bigger | 7 smaller things: colour, a bit bigger, swapped, turned around | visual discrimination; tap the change in either picture |
 
 ## Thinking skills
 
-Logic, shapes & space, big ideas and think it through are mixed into Homework rounds like the other types. Edit `src/quiz/thinking-data.ts` to add puzzles, ideas or statements; `tests/thinking.test.ts` checks that every answer can be worked out.
+Logic, shapes & space, big ideas, think it through and spot the difference are mixed into Homework rounds like the other types. Edit `src/quiz/thinking-data.ts` to add puzzles, ideas or statements; `tests/thinking.test.ts` checks that every answer can be worked out.
 
 ## Pictures
 

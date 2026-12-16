@@ -147,6 +147,7 @@ function showQ(): void {
       else speak(b.dataset.say === 'q' ? q.arabic! : q.opts![+b.dataset.say!], true, 'ar')
     }))
     if (q.spell) bindSpelling(q, done)
+    else if (q.tap) bindTap(q, done)
     else bindChoices(q, done)
     if (mic && vl) bindVoice(q, vl, done)
     $('nx').onclick = () => { stopAyah(); qi++; qi < Q.length ? showQ() : finish() }
@@ -157,6 +158,21 @@ function showQ(): void {
       else speak(q.say)
     }
   }, () => { voiceGen++; stopListening() })
+}
+
+/** Spot the difference: tap the changed spot in either picture. A wrong tap gives a hint; a second one shows the answer. */
+function bindTap(_q: Question, done: () => boolean): void {
+  const svg = document.querySelector<SVGSVGElement>('.pic svg.diff')
+  if (!svg) return
+  const reveal = () => svg.classList.add('found')
+  svg.addEventListener('pointerup', (e) => {
+    if (done()) return
+    const hit = (e.target as Element).closest('[data-hit]') as SVGElement | null
+    if (!hit) return
+    if (hit.dataset.hit === 'ok') { reveal(); finalize(tries ? 'help' : 'ok'); return }
+    if (!tries) { tries = 1; hintNow(_q); return }
+    reveal(); finalize('no')
+  })
 }
 
 function bindChoices(q: Question, done: () => boolean): void {
@@ -287,10 +303,11 @@ function finalize(r: Result): void {
   beep(r !== 'no')
   const ans = q.spell ? q.ans.toUpperCase() : q.ans
   const quran = mode === 'murojaah'
-  const msg = (r === 'ok' && q.oks ? pick(['Great idea!', 'What a fun idea!', 'So creative!', 'Love that idea!']) : r === 'ok' ? pick(quran ? ['MasyaAllah, great job!', 'MasyaAllah!', 'Well done!', 'Barakallah, you got it!'] : ['Great job!', 'You got it!', 'Super!', 'Well done!'])
+  const msg = (r === 'ok' && q.tap ? pick(['Sharp eyes!', 'You found it!', 'Great spotting!']) + ` Yes, ${ans}.` : r === 'ok' && q.oks ? pick(['Great idea!', 'What a fun idea!', 'So creative!', 'Love that idea!']) : r === 'ok' ? pick(quran ? ['MasyaAllah, great job!', 'MasyaAllah!', 'Well done!', 'Barakallah, you got it!'] : ['Great job!', 'You got it!', 'Super!', 'Well done!'])
     : r === 'help' ? 'You got it with a hint. Well done!'
     : q.optArabic ? `Good try! The right ${q.optAudio ? 'ayah' : 'answer'} is shown in green. We will practice it again soon.`
     : q.oks ? 'That one is a bit silly! The good ideas are shown in green.'
+    : q.tap ? `Good try! Look at the red circle: ${ans}. We will practice it again soon.`
     : `Good try! The answer is ${ans}. We will practice it again soon.`)
     + (q.note ? ' ' + q.note : '')
   stopAyah()

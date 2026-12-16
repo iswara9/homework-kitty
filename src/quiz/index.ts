@@ -19,11 +19,12 @@ import { genSpell } from './generators/spell'
 import { genArabicTalk, genArabicWord } from './generators/arabic'
 import { genEnglishTalk, genEnglishWord } from './generators/english'
 import { genCreative, genCritical, genLogic, genSpatial } from './generators/thinking'
+import { genDiff } from './generators/diff'
 
 export const GENERATORS: Record<HomeworkSkill, (used: Used, level: number) => Question> = {
   math: genMath, count: genCount, clock: genClock, sent: genSentence, spell: genSpell,
   miss: genMissing, pattern: genPattern, opp: genOpposite, rhyme: genRhyme,
-  logic: genLogic, spatial: genSpatial, create: genCreative, critical: genCritical,
+  logic: genLogic, spatial: genSpatial, create: genCreative, critical: genCritical, diff: genDiff,
 }
 
 export const ARABIC: Record<ArabicSkill, (used: Used, level: number) => Question> = {

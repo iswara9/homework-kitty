@@ -21,6 +21,7 @@ export const SK: Record<SkillId, [string, string, string, string]> = {
   spatial: ['Shapes & space', 'Space Explorer', '↻', '#1982c4'],
   create: ['Big ideas', 'Idea Maker', '✦', '#ff924c'],
   critical: ['Think it through', 'Super Thinker', '✓?', '#5c9e2a'],
+  diff: ['Spot the difference', 'Sharp Eyes', '◉◉', '#e07a1f'],
   envocab: ['English words', 'Word Collector', 'Hi!', '#d1495b'],
   entalk: ['English talk', 'English Speaker', 'ABC', '#3d7be0'],
   qnext: ['Continue the ayah', 'Ayah Chain', 'آ', '#2e7d5b'],

@@ -220,3 +220,7 @@ textarea.code{font-family:ui-monospace,monospace;font-size:13px;resize:vertical}
 .swatch.on{border-color:var(--acc)}
 .shop-sec{margin:18px 0 4px;font-size:18px}
 @media (prefers-reduced-motion:reduce){.mood-called .cat{animation:none}}
+/* spot the difference */
+svg.diff{touch-action:manipulation;cursor:pointer;overflow:visible}
+svg.diff .ring{opacity:0;transition:opacity .25s}
+svg.diff.found .ring{opacity:1}
