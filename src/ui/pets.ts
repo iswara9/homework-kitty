@@ -76,8 +76,8 @@ export function renderPets(): void {
     let e = els.get(p.id)
     if (!e) { e = make(p, slot.x, slot.y); els.set(p.id, e) }
     const parent = slot.back ? back : front
-    if (e.g.parentNode !== parent) parent.appendChild(e.g)
     if (!running.has(p.id)) {
+      if (e.g.parentNode !== parent) parent.appendChild(e.g)
       if (e.x !== slot.x || e.y !== slot.y) place(e, slot.x, slot.y)
       e.body.removeAttribute('transform')
       e.img.setAttribute('href', art(`${p.kind}-${poseOf(p)}`))
@@ -132,37 +132,68 @@ function tapPet(id: string): void {
   setTimeout(renderPets, 1600)
 }
 
-/** Pets run around much more often than the cat: every few seconds one of them dashes off and back. */
+/** Pets run around much more often than the cat, all over the room: a few dashes to random spots, then home. */
+const FLOOR = { left: -10, right: 420, back: 218, front: 288 }
+const SPEED: Record<Pet['kind'], number> = { hamster: 150, rabbit: 190 }
+
 function runSomeone(): void {
-  setTimeout(runSomeone, 3500 + R(5000))
+  setTimeout(runSomeone, 3000 + R(4500))
   if (document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches || asleep()) return
   const ready = S.pets.filter((p) => !p.sick && p.full >= 25 && !running.has(p.id) && poseOf(p) === 'sit')
   if (!ready.length) return
   const p = pick(ready)
   const e = els.get(p.id)
   if (!e) return
-  const from = e.x, dist = 60 + R(70)
-  const to = clamp(from + (Math.random() < 0.5 ? -dist : dist), -5, 410)
+  const home = { x: e.x, y: e.y }
+  // 2–3 random spots anywhere on the floor, then back home
+  const stops = Array.from({ length: 2 + R(2) }, () => ({
+    x: FLOOR.left + R(FLOOR.right - FLOOR.left), y: FLOOR.back + R(FLOOR.front - FLOOR.back),
+  }))
+  stops.push(home)
+  const legs: { from: { x: number; y: number }; to: { x: number; y: number }; ms: number }[] = []
+  let at = home
+  for (const to of stops) {
+    legs.push({ from: at, to, ms: Math.max(450, (Math.hypot(to.x - at.x, to.y - at.y) / SPEED[p.kind]) * 1000) })
+    at = to
+  }
   running.add(p.id)
-  const leg = 1100, pause = 250, start = performance.now()
+  const front = $<SVGGElement>('petsFront'), back = $<SVGGElement>('petsBack')
+  const pause = 300
+  let leg = 0, legStart = performance.now(), facing = 1
   const tick = (ts: number) => {
-    const el = ts - start
-    let x: number, dir: number
-    if (el < leg) { x = from + (to - from) * ease(el / leg); dir = Math.sign(to - from) }
-    else if (el < leg + pause) { x = to; dir = 0 }
-    else if (el < 2 * leg + pause) { x = to + (from - to) * ease((el - leg - pause) / leg); dir = Math.sign(from - to) }
-    else {
-      running.delete(p.id)
-      place(e, from, e.y)
-      renderPets()
+    if (!S.pets.includes(p)) { running.delete(p.id); return }
+    const L = legs[leg]
+    const el = ts - legStart
+    let x: number, y: number, moving: boolean
+    if (el < L.ms) {
+      const k = ease(el / L.ms)
+      x = L.from.x + (L.to.x - L.from.x) * k
+      y = L.from.y + (L.to.y - L.from.y) * k
+      moving = true
+      if (Math.abs(L.to.x - L.from.x) > 2) facing = Math.sign(L.to.x - L.from.x)
+    } else if (el < L.ms + pause && leg < legs.length - 1) {
+      x = L.to.x; y = L.to.y; moving = false
+    } else {
+      leg++
+      legStart = ts
+      if (leg >= legs.length) {
+        running.delete(p.id)
+        place(e, home.x, home.y)
+        renderPets()
+        return
+      }
+      requestAnimationFrame(tick)
       return
     }
-    place(e, x, e.y)
-    const frame = dir === 0 ? 'sit' : Math.floor(el / 140) % 2 ? 'run-2' : 'run-1'
+    place(e, x, Math.round(y))
+    // further back = a little smaller, and behind the cat
+    const depth = 0.86 + ((y - FLOOR.back) / (FLOOR.front - FLOOR.back)) * 0.22
+    const parent = y < 246 ? back : front
+    if (e.g.parentNode !== parent) parent.appendChild(e.g)
+    const frame = moving ? (Math.floor(ts / 140) % 2 ? 'run-2' : 'run-1') : 'sit'
     e.img.setAttribute('href', art(`${p.kind}-${frame}`))
     // running pictures face right: mirror them when running left
-    if (dir < 0) e.body.setAttribute('transform', 'scale(-1 1)')
-    else e.body.removeAttribute('transform')
+    e.body.setAttribute('transform', `scale(${(moving && facing < 0 ? -1 : 1) * depth} ${depth})`)
     requestAnimationFrame(tick)
   }
   requestAnimationFrame(tick)
