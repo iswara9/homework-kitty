@@ -8,7 +8,7 @@ import { stickerCount } from '../skills'
 import { S, advance, ageDays, roundsLeft, asleep, fmt, hourTxt, mood, rollDay, save } from '../state'
 import { meow, sound } from '../sounds'
 import { listen, stopListening, voiceUsable } from '../voice/listen'
-import { normalize, score } from '../voice/match'
+import { heardName } from '../voice/match'
 import type { Needs } from '../types'
 import { $, R, clamp, esc, now, pick } from '../util'
 import { initPets, petsAte, renderPets, setPetSay } from './pets'
@@ -190,25 +190,27 @@ export function call(): void {
   tick()
   const btn = $('aCall')
   if (!S.alive) { say('There is no cat to call yet. Adopt one in the shop!'); return }
-  if (calling) { stopListening(); return }
+  // tapping again while listening: the cat answers right away
+  if (calling) { calling = false; btn.classList.remove('listening'); stopListening(); answerCall(); return }
   if (asleep()) { say('Zzz… ' + S.name + '’s ear twitched, but ' + S.name + ' is fast asleep.'); return }
-  if (!voiceUsable('en')) { answerCall(); return }
+  // Indonesian listening suits a name said by an Indonesian child best; English if that isn't available
+  const lang = voiceUsable('id') ? 'id' : voiceUsable('en') ? 'en' : null
+  if (!lang) { answerCall(); return }
   calling = true
   btn.classList.add('listening')
-  say(`Say “${S.name}”!`, 8000)
-  // listen() starts the microphone inside this tap, as the browser requires
-  listen('en').then((r) => {
+  say(`Say “${S.name}”!`, 6000)
+  // listen() starts the microphone inside this tap, as the browser requires;
+  // the cat answers as soon as its name is heard, without waiting for listening to end
+  listen(lang, undefined, { maxMs: 4000, doneWhen: (h) => heardName(h, S.name) }).then((r) => {
+    if (!calling) return
     calling = false
     btn.classList.remove('listening')
     if (!r.ok) {
-      if (r.why === 'aborted') { say('OK!', 800); return }
       // no microphone, no internet or nothing heard: the cat answers the tap anyway
-      answerCall()
+      if (r.why !== 'aborted') answerCall()
       return
     }
-    const name = normalize(S.name, 'en')
-    const best = Math.max(...r.heard.map((h) => score(normalize(h, 'en'), name)))
-    if (best >= 0.6) answerCall()
+    if (heardName(r.heard, S.name)) answerCall()
     else say(`Mrrp? Call my name: ${S.name}!`, 3000)
   }, () => { calling = false; btn.classList.remove('listening'); answerCall() })
 }

@@ -118,3 +118,27 @@ export function decide(heard: readonly string[], options: readonly string[], ans
   if (answer >= 0 && answer < sc.length && sc[answer] >= ALMOST) return { kind: 'almost', score: sc[answer] }
   return { kind: 'unclear' }
 }
+
+/** A rough "sounds like" form, so "Mochi", "Moci", "Motchi" and "Mochee" all match:
+ *  letters only, ch/tch/j/sh/c/k/q made the same, ee/ie/y at the end read as i, doubled letters once. */
+export function soundsLike(t: string): string {
+  return normalize(t, 'en').replace(/ /g, '')
+    .replace(/tch|ch|j|sh|ts|c|k|q|x/g, 'c').replace(/ph/g, 'f').replace(/h/g, '')
+    .replace(/ee|ie|ea|y$/g, 'i').replace(/oo|ou|u/g, 'u').replace(/(.)\1+/g, '$1')
+}
+
+/** Did the child say the pet's name (alone or in a sentence like "Mochi, come here")? */
+export function heardName(heard: readonly string[], name: string): boolean {
+  const target = soundsLike(name)
+  if (!target) return false
+  const n = normalize(name, 'en').split(' ').length
+  for (const h of heard.slice(0, MAX_ALTERNATIVES)) {
+    const words = normalize(h, 'en').split(' ').filter(Boolean)
+    for (let size = 1; size <= n + 1; size++) {
+      for (let i = 0; i + size <= words.length; i++) {
+        if (similarity(soundsLike(words.slice(i, i + size).join(' ')), target) >= 0.6) return true
+      }
+    }
+  }
+  return false
+}

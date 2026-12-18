@@ -62,7 +62,14 @@ export function stopListening(): void {
 }
 
 /** Must be called straight from a tap, so the browser allows the microphone. */
-export function listen(lang: VoiceLang, onStart?: () => void): Promise<ListenResult> {
+export interface ListenOptions {
+  /** Stop listening early (default 8 s). */
+  maxMs?: number
+  /** Called with what was heard so far; return true to stop right away (don't wait for the browser to finish). */
+  doneWhen?: (heard: string[]) => boolean
+}
+
+export function listen(lang: VoiceLang, onStart?: () => void, opts: ListenOptions = {}): Promise<ListenResult> {
   const C = ctor()
   if (!C || !window.isSecureContext) return Promise.resolve({ ok: false, why: 'unsupported' })
   if (navigator.onLine === false) return Promise.resolve({ ok: false, why: 'offline' })
@@ -79,7 +86,7 @@ export function listen(lang: VoiceLang, onStart?: () => void): Promise<ListenRes
     const timer = window.setTimeout(() => {
       try { r.stop() } catch { /* ignore */ }
       grace = window.setTimeout(() => finishWithLatest(), END_GRACE_MS)
-    }, LISTEN_MS)
+    }, opts.maxMs ?? LISTEN_MS)
     const finish = (v: ListenResult) => {
       if (settled) return
       settled = true
@@ -111,7 +118,10 @@ export function listen(lang: VoiceLang, onStart?: () => void): Promise<ListenRes
       const last = res[res.length - 1]
       if (res.length === 1) for (let j = 1; j < last.length; j++) add(last[j]?.transcript)
       if (heard.length) latest = heard
-      if (last.isFinal && latest.length) finishWithLatest()
+      if (latest.length && (last.isFinal || opts.doneWhen?.(latest))) {
+        finishWithLatest()
+        try { r.stop() } catch { /* already stopped */ }
+      }
     }
     r.onerror = (e) => {
       switch (e.error) {

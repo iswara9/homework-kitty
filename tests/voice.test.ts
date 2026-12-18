@@ -93,3 +93,16 @@ describe('settings from a progress code are checked', () => {
     expect(cleanSettings(null)).toEqual(DEFAULT_SETTINGS)
   })
 })
+
+describe('hearing the cat’s name', () => {
+  it('matches the ways a speech service may write "Mochi"', async () => {
+    const { heardName } = await import('../src/voice/match')
+    for (const h of ['Mochi', 'mochi!', 'Moci', 'Motchi', 'Mochee', 'Moji', 'mochy', 'hey Mochi come here', 'Mochi, sini!'])
+      expect(heardName([h], 'Mochi'), h).toBe(true)
+    for (const h of ['banana', 'hello', 'good morning', 'Mama'])
+      expect(heardName([h], 'Mochi'), h).toBe(false)
+    expect(heardName(['loona'], 'Luna')).toBe(true)
+    expect(heardName(['nothing here', 'Luna'], 'Luna')).toBe(true)
+    expect(heardName(['Si Putih'], 'Si Putih')).toBe(true)
+  })
+})
