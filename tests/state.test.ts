@@ -18,9 +18,12 @@ describe('saved games', () => {
     expect(s.rounds).toBe(0)
   })
   it('keeps settings the player changed and adds new ones', () => {
-    const s = parseSave(JSON.stringify({ set: { rounds: 2 } }))
-    expect(s.set.rounds).toBe(2)
+    // older saves had one shared number of rounds: it becomes each quiz's limit
+    const s = parseSave(JSON.stringify({ set: { rounds: 4 } }))
+    expect(s.set.limits).toEqual({ homework: 4, murojaah: 4, arabic: 4, english: 4 })
     expect(s.set.bed).toBe(DEFAULT_SETTINGS.bed)
+    const t = parseSave(JSON.stringify({ set: { limits: { homework: 20, arabic: 15, english: 99, murojaah: '<x>' } } }))
+    expect(t.set.limits).toEqual({ homework: 20, arabic: 15, english: 2, murojaah: 2 })
   })
   it('starts fresh if the save is broken', () => {
     expect(parseSave('{not json').name).toBe('Mochi')
@@ -106,5 +109,19 @@ describe('moving progress', () => {
     const { parseCode } = await import('../src/state')
     expect(parseCode('hello')).toBeNull()
     expect(parseCode('KITTY1:@@@')).toBeNull()
+  })
+})
+
+describe('coin rounds for each kind of quiz', () => {
+  it('counts homework and Arabic separately, and a new day resets them', async () => {
+    const { fresh, roundsLeft, rollDay } = await import('../src/state')
+    const s = fresh(new Date(2026, 11, 18, 9).getTime())
+    s.set.limits = { homework: 20, arabic: 20, murojaah: 2, english: 2 }
+    s.roundsBy = { homework: 20, arabic: 3 }
+    expect(roundsLeft('homework', s)).toBe(0)
+    expect(roundsLeft('arabic', s)).toBe(17)
+    expect(roundsLeft('english', s)).toBe(2)
+    rollDay(s, new Date(2026, 11, 19, 7).getTime())
+    expect(roundsLeft('homework', s)).toBe(20)
   })
 })

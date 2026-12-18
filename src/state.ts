@@ -1,6 +1,6 @@
-import { AYAT_MINUTE_CHOICES, CFG, OLD_BLANKET_COLOURS, DEFAULT_SETTINGS, PETS, SAVE_KEY, STAGES } from './config'
+import { AYAT_MINUTE_CHOICES, CFG, MAX_ROUNDS, OLD_BLANKET_COLOURS, DEFAULT_SETTINGS, PETS, SAVE_KEY, STAGES } from './config'
 import { isHomeworkSkill } from './skills'
-import type { HomeworkSkill, SkillId, BlanketKind, BlanketLook, Needs, Pet, PetKind, Settings, State } from './types'
+import type { HomeworkSkill, QuizMode, SkillId, BlanketKind, BlanketLook, Needs, Pet, PetKind, Settings, State } from './types'
 import { clamp, now } from './util'
 
 /** The current game. Always the same object, so every module keeps a valid reference;
@@ -26,7 +26,7 @@ export function fresh(t: number = now()): State {
     name: 'Mochi', coins: CFG.START_COINS, food: CFG.START_FOOD, full: 80, happy: 80, sick: false, empty: 0,
     last: t, care: 0, born: dayKey(t), day: dayKey(t), feeds: 0, sickToday: false, stage: 0, rounds: 0,
     set: { ...DEFAULT_SETTINGS }, sk: {}, log: {}, review: [],
-    sickHours: 0, alive: true, pets: [], blankets: {}, news: [], hwNext: [], seen: { day: '', used: [], qs: [] },
+    sickHours: 0, alive: true, pets: [], blankets: {}, news: [], hwNext: [], roundsBy: {}, seen: { day: '', used: [], qs: [] },
   }
 }
 
@@ -49,6 +49,11 @@ export function parseSave(raw: string | null): State {
   s.alive = s.alive !== false
   s.pets = cleanPets(s.pets)
   s.blankets = cleanBlankets(s.blankets)
+  const rb = (s.roundsBy && typeof s.roundsBy === 'object' ? s.roundsBy : {}) as Record<string, unknown>
+  s.roundsBy = {}
+  for (const m of Object.keys(DEFAULT_SETTINGS.limits) as QuizMode[]) if (typeof rb[m] === 'number') s.roundsBy[m] = num(rb[m], 0, 99, 0)
+  // a save from before per-quiz limits: today's rounds count as homework
+  if (!Object.keys(s.roundsBy).length && s.rounds) s.roundsBy.homework = s.rounds
   s.hwNext = Array.isArray(s.hwNext) ? s.hwNext.filter((x): x is HomeworkSkill => typeof x === 'string' && isHomeworkSkill(x as SkillId)) : []
   const sn = (s.seen && typeof s.seen === 'object' ? s.seen : {}) as Partial<State['seen']>
   const strs = (a: unknown, max: number) => (Array.isArray(a) ? a.filter((x): x is string => typeof x === 'string' && x.length <= 300).slice(-max) : [])
@@ -111,7 +116,9 @@ export function cleanSettings(raw: unknown): Settings {
   const bool = (v: unknown, d: boolean) => (typeof v === 'boolean' ? v : d)
   const surahs = Array.isArray(r.surahs) ? r.surahs.filter((n): n is number => Number.isInteger(n) && n >= 78 && n <= 114) : D.surahs
   return {
-    rounds: int(r.rounds, 1, 5, D.rounds),
+    // older saves had one shared number of rounds: it becomes the limit for every kind
+    limits: Object.fromEntries((Object.keys(D.limits) as QuizMode[]).map((m) => [m,
+      int((r.limits as Record<string, unknown> | undefined)?.[m], 0, MAX_ROUNDS, int(r.rounds, 1, MAX_ROUNDS, D.limits[m]))])) as Record<QuizMode, number>,
     bed: int(r.bed, 0, 23, D.bed),
     wake: int(r.wake, 0, 23, D.wake),
     voice: bool(r.voice, D.voice),
@@ -234,12 +241,15 @@ export function advance(s: State, t: number = now()): void {
   s.last = t
 }
 
+/** Coin rounds left today for one kind of quiz. */
+export const roundsLeft = (m: QuizMode, s: State = S): number => Math.max(0, s.set.limits[m] - (s.roundsBy[m] ?? 0))
+
 /** On a new day reset the daily counters. The cat grows with its age (day 10 young cat, day 30 adult).
  *  Returns the new stage if the cat grew, otherwise -1. */
 export function rollDay(s: State, t: number = now()): number {
   const k = dayKey(t)
   if (s.day !== k) {
-    s.day = k; s.feeds = 0; s.sickToday = s.sick; s.rounds = 0
+    s.day = k; s.feeds = 0; s.sickToday = s.sick; s.rounds = 0; s.roundsBy = {}
     // a cat that slept on its blanket wakes up happier
     if (s.alive && (s.blankets.basic || s.blankets.premium)) s.happy = clamp(s.happy + CFG.BLANKET_HAPPY, 0, 100)
     const cut = t - 21 * 864e5

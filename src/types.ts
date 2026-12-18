@@ -11,8 +11,8 @@ export type SkillId = HomeworkSkill | ArabicSkill | EnglishSkill | QuranSkill
 export type QuizMode = 'homework' | 'murojaah' | 'arabic' | 'english'
 
 export interface Settings {
-  /** Coin rounds per day; more rounds are practice only. */
-  rounds: number
+  /** Coin rounds per day for each kind of quiz (0–20); more rounds are practice only. */
+  limits: Record<QuizMode, number>
   /** Hour the cat falls asleep (24h clock). */
   bed: number
   /** Hour the cat wakes up (24h clock). */
@@ -149,8 +149,10 @@ export interface State {
   feeds: number
   sickToday: boolean
   stage: number
-  /** Coin rounds done today. */
+  /** Coin rounds done today (all kinds together, for the report). */
   rounds: number
+  /** Coin rounds done today for each kind of quiz. */
+  roundsBy: Partial<Record<QuizMode, number>>
   set: Settings
   sk: Partial<Record<SkillId, SkillStat>>
   log: Record<string, DayLog>

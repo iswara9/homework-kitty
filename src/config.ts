@@ -53,9 +53,12 @@ export const OLD_BLANKET_COLOURS: Record<string, string> = {
 /** Where the save lives in the browser. Never change this, or players lose their cat. */
 export const SAVE_KEY = 'homework-kitty-v1'
 
-export const DEFAULT_SETTINGS: Settings = { rounds: 2, bed: 20, wake: 6, voice: true, surahs: [], ayatCard: true, ayatMinutes: 3, gender: 'girl', voiceAnswers: true, petSounds: true, vacation: false }
+export const DEFAULT_SETTINGS: Settings = { limits: { homework: 2, murojaah: 2, arabic: 2, english: 2 }, bed: 20, wake: 6, voice: true, surahs: [], ayatCard: true, ayatMinutes: 3, gender: 'girl', voiceAnswers: true, petSounds: true, vacation: false }
 
 /** Choices for how often the ayah above the cat changes (Grown-ups). */
+/** Most coin rounds a grown-up can allow per day, for each kind of quiz. */
+export const MAX_ROUNDS = 20
+
 export const AYAT_MINUTE_CHOICES = [1, 2, 3, 5, 10, 15, 30]
 
 /** Growth stages: `from` is the number of cared-for days needed. */

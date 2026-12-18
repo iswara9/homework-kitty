@@ -3,7 +3,7 @@ import { beep } from '../audio'
 import { CFG } from '../config'
 import { SK, SKILL_IDS, TIERS, levelUps, record, skOf, sticker, tierOf } from '../skills'
 import { hush, speak } from '../speech'
-import { S, asleep, hourTxt, save } from '../state'
+import { S, asleep, hourTxt, roundsLeft, save } from '../state'
 import type { Question, QuizMode, SkillId } from '../types'
 import { playAyah, stopAyah } from '../murojaah/audio'
 import { $, R, clamp, esc, now, pick } from '../util'
@@ -40,7 +40,7 @@ export function openHomework(): void {
     openSheet(`<div class="sh-top"><h2>Good night!</h2>${X}</div><p class="lead">${nm} is fast asleep. Homework opens again at ${hourTxt(S.set.wake)}.</p><p>Sleep well, and see you tomorrow!</p><button class="big" data-close>OK</button>`)
     return
   }
-  if (S.rounds >= S.set.rounds) {
+  if (!roundsLeft('homework')) {
     openSheet(`<div class="sh-top"><h2>All coins earned today!</h2>${X}</div><p class="lead">You did great homework today, and ${nm} is proud of you. New coin rounds come tomorrow.</p><p>You can still practice for fun. There are no coins, but you can still win stickers.</p><button class="big" id="prac">Practice for fun</button><button class="big ghost" data-close>Not now</button>`,
       () => ($('prac').onclick = () => startQuiz(false)))
     return
@@ -49,7 +49,7 @@ export function openHomework(): void {
 }
 
 /** The green button: choose Juz 30 murojaah, Arabic or English words and daily talk.
- *  All share the daily coin rounds and bedtime with homework. */
+ *  Each has its own daily coin rounds (set in Grown-ups); bedtime is shared with homework. */
 export function openIslamic(): void {
   const nm = esc(S.name)
   if (asleep()) {
@@ -69,7 +69,7 @@ export function openIslamic(): void {
 
 /** Arabic words and daily talk. */
 export function openArabic(): void {
-  if (S.rounds >= S.set.rounds) {
+  if (!roundsLeft('arabic')) {
     openSheet(`<div class="sh-top"><h2>All coins earned today!</h2>${X}</div><p class="lead">You worked hard today. New coin rounds come tomorrow.</p><p>You can still practice Arabic for fun. There are no coins, but you can still win stickers.</p><button class="big" id="prac">Arabic for practice</button><button class="big ghost" data-close>Not now</button>`,
       () => ($('prac').onclick = () => startQuiz(false, 'arabic')))
     return
@@ -79,7 +79,7 @@ export function openArabic(): void {
 
 /** English words and daily talk. */
 export function openEnglish(): void {
-  if (S.rounds >= S.set.rounds) {
+  if (!roundsLeft('english')) {
     openSheet(`<div class="sh-top"><h2>All coins earned today!</h2>${X}</div><p class="lead">You worked hard today. New coin rounds come tomorrow.</p><p>You can still practice English for fun. There are no coins, but you can still win stickers.</p><button class="big" id="prac">English for practice</button><button class="big ghost" data-close>Not now</button>`,
       () => ($('prac').onclick = () => startQuiz(false, 'english')))
     return
@@ -93,7 +93,7 @@ export function openMurojaah(): void {
     openSheet(`<div class="sh-top"><h2>Murojaah · Juz 30</h2>${X}</div><p class="lead">Ask a grown-up to choose the surahs you have memorized.</p><p>Grown-ups: open <b>Grown-ups → Murojaah</b> and tick the surahs.</p><button class="big" data-close>OK</button>`)
     return
   }
-  if (S.rounds >= S.set.rounds) {
+  if (!roundsLeft('murojaah')) {
     openSheet(`<div class="sh-top"><h2>All coins earned today!</h2>${X}</div><p class="lead">MasyaAllah, you worked hard today. New coin rounds come tomorrow.</p><p>You can still do murojaah for practice. There are no coins, but you can still win stickers.</p><button class="big" id="prac">Murojaah for practice</button><button class="big ghost" data-close>Not now</button>`,
       () => ($('prac').onclick = () => startQuiz(false, 'murojaah')))
     return
@@ -326,12 +326,12 @@ function finish(): void {
   const earn = paid ? c * CFG.COINS_PER_CORRECT : 0
   S.coins += earn
   S.happy = clamp(S.happy + 10, 0, 100)
-  if (paid) S.rounds++
+  if (paid) { S.rounds++; S.roundsBy[mode] = (S.roundsBy[mode] ?? 0) + 1 }
   const d = (S.log[S.day] ||= { rounds: 0, a: {} })
   d.rounds = (d.rounds || 0) + 1
   save()
   const news = SKILL_IDS.filter((id) => tierOf(id) > before[id])
-  const left = S.set.rounds - S.rounds, nm = esc(S.name)
+  const left = roundsLeft(mode), nm = esc(S.name)
   const quran = mode === 'murojaah'
   const title = quran ? 'Murojaah' : mode === 'arabic' ? 'Arabic' : mode === 'english' ? 'English' : 'Homework'
   const newStickers = (ids: SkillId[]) => ids.map((id) => `<div>${sticker(id, tierOf(id), 92)}<span>${TIERS[tierOf(id) - 1][1]} ${SK[id][1]}</span></div>`).join('')

@@ -5,7 +5,7 @@ import { beep, giggle } from '../audio'
 import { CFG, PETS, STAGES } from '../config'
 import { blanketInUse, feedAll, foodNeeded, sickLevel } from '../care'
 import { stickerCount } from '../skills'
-import { S, advance, ageDays, asleep, fmt, hourTxt, mood, rollDay, save } from '../state'
+import { S, advance, ageDays, roundsLeft, asleep, fmt, hourTxt, mood, rollDay, save } from '../state'
 import { meow, sound } from '../sounds'
 import { listen, stopListening, voiceUsable } from '../voice/listen'
 import { normalize, score } from '../voice/match'
@@ -113,7 +113,7 @@ export function render(): void {
   const need = foodNeeded(S)
   $('feedSub').textContent = need === 0 ? `Everyone is full · ${fmt(S.food)} left` : S.food >= need ? `Needs ${fmt(need)} · ${fmt(S.food)} left` : S.food > 0 ? `Needs ${fmt(need)} · only ${fmt(S.food)}` : 'Not enough food!'
   $('playSub').textContent = night ? 'Shh… sleeping' : 'Chase the yarn'
-  const left = S.set.rounds - S.rounds
+  const left = roundsLeft('homework')
   $('quizSub').textContent = night ? 'Opens at ' + hourTxt(S.set.wake) : left > 0 ? `${left} coin round${left > 1 ? 's' : ''} left` : 'Practice for fun'
   $('quranSub').textContent = night ? 'Opens at ' + hourTxt(S.set.wake) : 'Juz 30 · Arabic · English'
 

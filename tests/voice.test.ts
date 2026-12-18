@@ -88,7 +88,7 @@ describe('settings from a progress code are checked', () => {
     expect(s).toEqual({ ...DEFAULT_SETTINGS, surahs: [112] })
   })
   it('keeps good values', () => {
-    const good = { ...DEFAULT_SETTINGS, rounds: 3, surahs: [114, 113], gender: 'boy' as const, voiceAnswers: false }
+    const good = { ...DEFAULT_SETTINGS, limits: { homework: 20, murojaah: 0, arabic: 20, english: 5 }, surahs: [114, 113], gender: 'boy' as const, voiceAnswers: false }
     expect(cleanSettings(good)).toEqual(good)
     expect(cleanSettings(null)).toEqual(DEFAULT_SETTINGS)
   })

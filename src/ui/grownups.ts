@@ -1,5 +1,9 @@
 /** Grown-ups area: a small multiplication gate, the weekly report, settings and test buttons. */
-import { AYAT_MINUTE_CHOICES, BLANKETS, CFG, PETS } from '../config'
+import { AYAT_MINUTE_CHOICES, BLANKETS, CFG, MAX_ROUNDS, PETS } from '../config'
+import type { QuizMode } from '../types'
+
+const ROUND_KINDS: [QuizMode, string][] = [['homework', 'Homework'], ['murojaah', 'Murojaah'], ['arabic', 'Arabic'], ['english', 'English']]
+const ROUND_CHOICES = Array.from({ length: MAX_ROUNDS + 1 }, (_, i) => i)
 import { SK, SKILL_IDS, skOf, tierOf } from '../skills'
 import { S, ageDays, dayKey, exportCode, hourTxt, keyDate, parseCode, replaceWith, reset, save, stageOf } from '../state'
 import type { SkillId } from '../types'
@@ -73,7 +77,8 @@ function report(): void {
  <table class="rep"><thead><tr><th>Skill</th><th>Level</th><th>This week</th><th>All time</th><th>Stickers</th></tr></thead><tbody>${rows}</tbody></table>
  <p class="kind">Questions follow the Cambridge Primary curriculum, Stages 1 and 2 (English and Mathematics); Arabic and English words and daily phrases are extra. Percentages count answers that were right on the first try. Levels go up after 4 of 5 right in a row and down after 3 of 5 wrong.</p>
  <h3 class="sec">Settings</h3>
- <label class="set">Coin rounds per day ${sel('sR', [1, 2, 3, 4, 5], S.set.rounds, (v) => v)}</label>
+ <p class="kind" style="margin-bottom:4px">Coin rounds per day, for each kind of quiz (10 questions each). After that, rounds are practice only. Choose 0 for practice only.</p>
+ ${ROUND_KINDS.map(([m, label]) => `<label class="set">${label} ${sel('sR-' + m, ROUND_CHOICES, S.set.limits[m], (v) => v)}</label>`).join('')}
  <label class="set">Bedtime ${sel('sB', [19, 20, 21, 22], S.set.bed, hourTxt)}</label>
  <label class="set">Wake-up time ${sel('sW', [5, 6, 7, 8], S.set.wake, hourTxt)}</label>
  <label class="set">Read questions aloud <input type="checkbox" id="sV" ${S.set.voice ? 'checked' : ''}></label>
@@ -99,7 +104,7 @@ function report(): void {
  <p>${S.alive ? `${nm} grows with age: kitten on days 1–9 (eats ½ meal), young cat on days 10–29 (1 meal), adult from day 30 (2 meals). Today is day ${ageDays(S) + 1}; fed ${S.feeds} time${S.feeds === 1 ? '' : 's'} today.` : `There is no cat right now. A new kitten costs ${CFG.CAT_PRICE} coins in the shop; coins, stickers and levels are kept.`}</p>
  <p>Hamsters (${PETS.hamster.price} coins, eat ¼ meal) and rabbits (${PETS.rabbit.price} coins, eat ½ meal) get hungry and sick like the cat; up to ${CFG.MAX_PETS} live in the room. Medicine: cat ${CFG.MED_PRICE}, rabbit ${PETS.rabbit.med}, hamster ${PETS.hamster.med} coins. <b>An animal that stays sick for ${CFG.DIE_AFTER_SICK_H / 24} days without medicine dies.</b> The game warns after 1 and 2 days. Pets: ${S.pets.length ? S.pets.map((p) => PETS[p.kind].name.toLowerCase() + (p.sick ? ' (sick)' : '')).join(', ') : 'none yet'}.</p>
  <p>Blankets (${BLANKETS.basic.price} and ${BLANKETS.premium.price} coins) are where the cat sleeps at night; with one, the cat wakes up happier.</p>
- <p>Feed about every ${CFG.HOURS_PER_MEAL} hours. Hunger slows down while ${nm} sleeps. If the bowl stays empty for ${CFG.SICK_AFTER_EMPTY_H} hours, ${nm} gets sick until it gets medicine. Each right first-try answer pays ${CFG.COINS_PER_CORRECT} coin, in up to ${S.set.rounds} coin round${S.set.rounds > 1 ? 's' : ''} a day. Extra rounds are practice only.</p>
+ <p>Feed about every ${CFG.HOURS_PER_MEAL} hours. Hunger slows down while ${nm} sleeps. If the bowl stays empty for ${CFG.SICK_AFTER_EMPTY_H} hours, ${nm} gets sick until it gets medicine. Each right first-try answer pays ${CFG.COINS_PER_CORRECT} coin, in up to ${S.set.limits.homework} homework, ${S.set.limits.murojaah} murojaah, ${S.set.limits.arabic} Arabic and ${S.set.limits.english} English coin rounds a day. Extra rounds are practice only.</p>
  ${import.meta.env.DEV ? '<h3 class="sec">Testing (only in npm run dev)</h3><button class="big ghost" id="skip">Skip ahead 4 hours</button><button class="big ghost" id="addDay">Make the cat 1 day older</button>' : ''}
  <h3 class="sec">Move progress</h3>
  <p class="kind">On iPad and iPhone, the Home Screen app and Safari keep separate games. To continue the same cat somewhere else: copy the progress here, then open Grown-ups there and paste it. Also works between devices.</p>
@@ -109,7 +114,7 @@ function report(): void {
  <h3 class="sec">Start over</h3>
  <button class="big ghost" id="rst">Start over with a new cat</button>`, () => {
     const num = (id: string, set: (v: number) => void) => ($<HTMLSelectElement>(id).onchange = (e) => { set(+(e.target as HTMLSelectElement).value); save(); render() })
-    num('sR', (v) => (S.set.rounds = v))
+    for (const [m] of ROUND_KINDS) num('sR-' + m, (v) => (S.set.limits[m] = v))
     num('sB', (v) => (S.set.bed = v))
     num('sW', (v) => (S.set.wake = v))
     $<HTMLInputElement>('sV').onchange = (e) => { S.set.voice = (e.target as HTMLInputElement).checked; save() }
